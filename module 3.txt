@@ -1,0 +1,5 @@
+Mastering Virtualization & WSL: https://gemini.google.com/share/6400e0c82842
+
+How to Install Kali Linux on Windows : https://gemini.google.com/share/0abafb84a0e5 
+
+If the PPT does not load, use a VPN

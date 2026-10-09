@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSec Masterclass — TuteDude</title>
+<meta name="description" content="Premium hacker-style cybersecurity presentation covering Hacking Fundamentals and Security Careers — by TuteDude">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0a12;--surface:rgba(123,44,191,.08);--card:rgba(123,44,191,.12);
+--purple:#7B2CBF;--neon:#a855f7;--blue:#3b82f6;--cyan:#06b6d4;
+--green:#22c55e;--red:#ef4444;--orange:#f97316;--yellow:#eab308;
+--text:#e2e0f0;--muted:#9690b0;--glow:0 0 30px rgba(123,44,191,.35);
+--font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font)}
+/* ── cyber grid bg ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;
+background:
+  linear-gradient(rgba(123,44,191,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(123,44,191,.05) 1px,transparent 1px);
+background-size:60px 60px;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:0;
+background:radial-gradient(ellipse at 50% 0%,rgba(123,44,191,.18) 0%,transparent 60%);pointer-events:none}
+
+/* ── slide container ── */
+#deck{position:relative;width:100%;height:100%;z-index:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:60px 80px;opacity:0;visibility:hidden;transform:translateY(40px) scale(.97);
+transition:opacity .55s ease,transform .55s ease,visibility 0s .55s}
+.slide.active{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition:opacity .55s ease,transform .55s ease,visibility 0s 0s}
+
+/* ── logo ── */
+.logo-corner{position:fixed;top:24px;left:28px;z-index:100;height:36px;opacity:.85}
+.logo-title{height:56px;margin-bottom:20px;filter:drop-shadow(0 0 18px rgba(123,44,191,.5))}
+
+/* ── typography ── */
+h1{font-size:clamp(2rem,4.5vw,3.6rem);font-weight:800;background:linear-gradient(135deg,var(--neon),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-align:center;line-height:1.15;margin-bottom:12px}
+h2{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;color:var(--neon);text-align:center;margin-bottom:18px;text-shadow:0 0 20px rgba(168,85,247,.3)}
+h3{font-size:clamp(1rem,1.8vw,1.35rem);font-weight:600;color:var(--cyan);margin-bottom:10px}
+p,.desc{font-size:clamp(.85rem,1.3vw,1.05rem);color:var(--muted);line-height:1.7;max-width:800px;text-align:center}
+.subtitle{font-size:clamp(.95rem,1.6vw,1.2rem);color:var(--muted);margin-bottom:8px;font-weight:300}
+.part-label{font-family:var(--mono);font-size:.75rem;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+
+/* ── glitch ── */
+.glitch{position:relative;animation:glitchClip 3s infinite}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.glitch::before{animation:glitchTop 2.5s infinite;clip-path:inset(0 0 60% 0);color:var(--cyan)}
+.glitch::after{animation:glitchBot 3s infinite;clip-path:inset(60% 0 0 0);color:var(--neon)}
+@keyframes glitchTop{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-1px)}}
+@keyframes glitchBot{0%,100%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}75%{transform:translateX(1px)}}
+@keyframes glitchClip{0%,100%{opacity:1}93%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+
+/* ── cards grid ── */
+.cards{display:grid;gap:16px;width:100%;max-width:1000px;margin-top:12px}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:1fr 1fr 1fr}
+.cards.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.card{background:var(--card);border:1px solid rgba(123,44,191,.2);border-radius:14px;padding:20px 22px;
+backdrop-filter:blur(12px);transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:var(--neon)}
+.card .icon{font-size:1.6rem;margin-bottom:8px;display:block}
+.card h3{font-size:1rem;margin-bottom:6px}
+.card p{font-size:.82rem;text-align:left;line-height:1.6}
+
+/* ── steps / list ── */
+.steps{display:flex;flex-direction:column;gap:10px;width:100%;max-width:900px;margin-top:10px;counter-reset:step}
+.step{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid rgba(123,44,191,.15);
+border-radius:12px;padding:14px 18px;backdrop-filter:blur(10px);transition:transform .3s,box-shadow .3s}
+.step:hover{transform:translateX(6px);box-shadow:var(--glow)}
+.step-num{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--cyan));
+display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff}
+.step-body h3{font-size:.95rem;margin-bottom:3px}
+.step-body p{font-size:.8rem;text-align:left;line-height:1.55}
+
+/* ── nav bar ── */
+#nav{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:16px;
+background:rgba(10,10,18,.85);border:1px solid rgba(123,44,191,.25);border-radius:40px;padding:10px 28px;
+backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+#nav button{background:none;border:2px solid var(--purple);color:var(--text);font-family:var(--font);font-size:.85rem;
+font-weight:600;padding:8px 22px;border-radius:24px;cursor:pointer;transition:all .25s}
+#nav button:hover{background:var(--purple);color:#fff;box-shadow:0 0 18px rgba(123,44,191,.5)}
+#counter{font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:56px;text-align:center}
+
+/* ── progress bar ── */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--purple),var(--cyan));z-index:300;transition:width .4s ease}
+
+/* ── special: final slide ── */
+.final-text{font-size:clamp(1.6rem,4vw,3rem);font-weight:900;text-align:center;letter-spacing:2px;
+background:linear-gradient(90deg,var(--neon),var(--cyan),var(--neon));background-size:200% auto;
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+
+/* ── typing cursor ── */
+.typing::after{content:'|';animation:blink .8s step-end infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+
+/* ── tag ── */
+.tag{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:3px 10px;border-radius:20px;margin:3px;
+background:rgba(123,44,191,.15);border:1px solid rgba(123,44,191,.3);color:var(--neon)}
+
+/* ── responsive ── */
+@media(max-width:768px){
+.slide{padding:40px 24px}
+.cards.c3,.cards.c4{grid-template-columns:1fr 1fr}
+.cards.c2{grid-template-columns:1fr}
+#nav{padding:8px 18px;gap:10px;bottom:16px}
+}
+@media(max-width:480px){
+.cards.c3,.cards.c4,.cards.c2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Logo in corner -->
+<img class="logo-corner" src="sidebar-td-logo.svg" alt="TuteDude">
+
+<!-- Progress bar -->
+<div id="progress" style="width:0%"></div>
+
+<!-- ════════════════════ SLIDES ════════════════════ -->
+<div id="deck">
+
+<!-- S1: Title -->
+<div class="slide active" id="s1">
+<img class="logo-title" src="sidebar-td-logo.svg" alt="TuteDude">
+<p class="part-label">CyberSecurity Masterclass</p>
+<h1 class="glitch" data-text="Hacking &amp; Security Fundamentals">Hacking &amp; Security Fundamentals</h1>
+<p class="subtitle" style="margin-top:10px">From Zero to Cyber Hero 🚀</p>
+<p style="margin-top:18px;font-size:.8rem;color:var(--muted)">Use <span class="tag">← →</span> arrow keys or buttons to navigate</p>
+</div>
+
+<!-- S2: Part 1 Intro -->
+<div class="slide" id="s2">
+<p class="part-label">Part 1</p>
+<h1 class="glitch" data-text="Hacking Fundamentals">Hacking Fundamentals</h1>
+<p style="margin-top:8px">Let's understand the basics — what hacking is, how it works,<br>and why it's important to know all this 🔓</p>
+</div>
+
+<!-- S3: What is Hacking -->
+<div class="slide" id="s3">
+<h2>🔓 What is Hacking?</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🧠</span><h3>In Simple Words</h3>
+<p>Hacking means finding weaknesses in a system and using them — whether it's to access data or to test security.</p></div>
+<div class="card"><span class="icon">✅</span><h3>Ethical Hacking</h3>
+<p>When you hack with permission to improve security — this is called "White Hat" hacking. It's completely legal!</p></div>
+<div class="card"><span class="icon">❌</span><h3>Unethical Hacking</h3>
+<p>Accessing someone's data or system without permission — this is illegal and is called "Black Hat" hacking.</p></div>
+</div>
+<p style="margin-top:16px">🔑 <strong>Analogy:</strong> Think of your house lock — a locksmith (ethical hacker) tests the lock, a thief (black hat) breaks it.</p>
+</div>
+
+<!-- S4: Types of Hackers -->
+<div class="slide" id="s4">
+<h2>🎭 Types of Hackers</h2>
+<div class="cards c4">
+<div class="card"><span class="icon">🤍</span><h3>White Hat</h3><p>The good guys — they hack with permission. Companies hire them to test security.</p></div>
+<div class="card"><span class="icon">🖤</span><h3>Black Hat</h3><p>The bad guys — they hack without permission, steal data, and cause damage.</p></div>
+<div class="card"><span class="icon">🩶</span><h3>Grey Hat</h3><p>Somewhere in between — they hack without permission but don't cause harm, they just report the issues.</p></div>
+<div class="card"><span class="icon">👶</span><h3>Script Kiddie</h3><p>Beginners who use ready-made tools without understanding them — copy-paste hackers.</p></div>
+<div class="card"><span class="icon">✊</span><h3>Hacktivist</h3><p>They hack for social or political causes — like the Anonymous group.</p></div>
+<div class="card"><span class="icon">🏛️</span><h3>State/National</h3><p>Government-sponsored hackers — they work for cyber warfare and espionage operations.</p></div>
+<div class="card"><span class="icon">🐍</span><h3>Insider Threat</h3><p>Someone inside the company who misuses their access. The most dangerous type!</p></div>
+</div>
+</div>
+
+<!-- S5: Types of Attacks 1 -->
+<div class="slide" id="s5">
+<h2>⚔️ Types of Attacks</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🎣</span><h3>Phishing</h3><p>Stealing your password or info through fake emails/websites. You get messages like "Your account is locked!"</p></div>
+<div class="card"><span class="icon">🦠</span><h3>Malware</h3><p>Malicious software — viruses, trojans, ransomware. It enters your system and causes damage.</p></div>
+<div class="card"><span class="icon">🌊</span><h3>DDoS Attack</h3><p>Flooding a server with so many requests that it crashes. Imagine 100,000 people rushing into a small shop at once.</p></div>
+<div class="card"><span class="icon">👤</span><h3>Man-in-the-Middle</h3><p>A hacker sits between you and the server — secretly listening to everything without you knowing.</p></div>
+<div class="card"><span class="icon">💉</span><h3>SQL Injection</h3><p>Inserting malicious code into a website's form to steal data from the database. Simple input, huge damage!</p></div>
+<div class="card"><span class="icon">🔑</span><h3>Password Attacks</h3><p>Brute force, dictionary attacks — trying every possible password until the correct one is found.</p></div>
+</div>
+</div>
+
+<!-- S6: Cyber Kill Chain Title -->
+<div class="slide" id="s6">
+<p class="part-label">Advanced Concept</p>
+<h1 class="glitch" data-text="Cyber Kill Chain">Cyber Kill Chain</h1>
+<p style="margin-top:8px">Every attack happens in 7 stages — and defense is possible at each stage! 🛡️</p>
+<p style="margin-top:12px;font-size:.8rem;color:var(--muted)">This model was created by Lockheed Martin</p>
+</div>
+
+<!-- S7: Kill Chain Stages 1-4 -->
+<div class="slide" id="s7">
+<h2>🔗 Cyber Kill Chain — Stages 1–4</h2>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-body"><h3>🔍 Reconnaissance</h3><p>The hacker first gathers info about the target — from emails, IPs, social media. <strong>Defense:</strong> Limit your public information.</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h3>⚒️ Weaponization</h3><p>Using collected info, they build a weapon — like a malware + exploit combo. <strong>Defense:</strong> Use threat intelligence tools.</p></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h3>📧 Delivery</h3><p>The weapon is delivered to the target — via email, USB, or a website. <strong>Defense:</strong> Email filtering + awareness training.</p></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><h3>💥 Exploitation</h3><p>They exploit a vulnerability to gain entry into the system. <strong>Defense:</strong> Regular patching + updates!</p></div></div>
+</div>
+</div>
+
+<!-- S8: Kill Chain Stages 5-7 -->
+<div class="slide" id="s8">
+<h2>🔗 Cyber Kill Chain — Stages 5–7</h2>
+<div class="steps">
+<div class="step"><div class="step-num">5</div><div class="step-body"><h3>📦 Installation</h3><p>They install a backdoor so they can access the system later. <strong>Defense:</strong> Endpoint security + monitoring.</p></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-body"><h3>🎮 Command &amp; Control</h3><p>They remotely control the system — like a puppet master. <strong>Defense:</strong> Network monitoring + firewall rules.</p></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-body"><h3>🎯 Actions on Objectives</h3><p>The final goal — steal data, destroy systems, or demand ransom. <strong>Defense:</strong> Data encryption + backup strategy.</p></div></div>
+</div>
+<p style="margin-top:14px">💡 <strong>Key Insight:</strong> The sooner you break the chain, the less damage there will be!</p>
+</div>
+
+<!-- S9: 5 Phases of Hacking -->
+<div class="slide" id="s9">
+<h2>🕵️ 5 Phases of Hacking</h2>
+<div class="cards c5" style="grid-template-columns:repeat(5,1fr)">
+<div class="card" style="text-align:center"><span class="icon">🔍</span><h3>1. Recon</h3><p>Gathering information about the target — both passive &amp; active methods.</p></div>
+<div class="card" style="text-align:center"><span class="icon">📡</span><h3>2. Scanning</h3><p>Scanning for open ports, services, and vulnerabilities — using tools like Nmap.</p></div>
+<div class="card" style="text-align:center"><span class="icon">🚪</span><h3>3. Gaining Access</h3><p>Exploiting a vulnerability to enter the system — this is the main attack phase.</p></div>
+<div class="card" style="text-align:center"><span class="icon">🔒</span><h3>4. Maintaining Access</h3><p>Setting up a backdoor to keep access in the future — persistence!</p></div>
+<div class="card" style="text-align:center"><span class="icon">🧹</span><h3>5. Covering Tracks</h3><p>Deleting logs and erasing evidence — so they don't get caught.</p></div>
+</div>
+</div>
+
+<!-- S10: Laws & Ethics -->
+<div class="slide" id="s10">
+<h2>⚖️ Laws &amp; Ethics</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🚫</span><h3>No Permission = Illegal</h3><p>Hacking any system without permission is a criminal offense — even if you didn't cause any damage.</p></div>
+<div class="card"><span class="icon">📜</span><h3>Important Laws</h3><p><strong>IT Act 2000 (India)</strong> — Sections 43 & 66 penalize unauthorized access. <strong>CFAA (USA)</strong> — Strict laws against computer fraud.</p></div>
+<div class="card"><span class="icon">🤝</span><h3>Responsible Behavior</h3><p>Always get written permission, define the scope, and report findings responsibly. Join bug bounty programs!</p></div>
+</div>
+<p style="margin-top:16px">⚠️ <strong>Remember:</strong> "With great power comes great responsibility" — never misuse your skills!</p>
+</div>
+
+<!-- S11: Defense Basics -->
+<div class="slide" id="s11">
+<h2>🛡️ Defense Basics</h2>
+<div class="cards c5" style="grid-template-columns:repeat(5,1fr)">
+<div class="card" style="text-align:center"><span class="icon">🦠</span><h3>Antivirus</h3><p>Detects and removes malware — always keep it updated!</p></div>
+<div class="card" style="text-align:center"><span class="icon">🧱</span><h3>Firewall</h3><p>Your network's security guard — blocks unwanted traffic.</p></div>
+<div class="card" style="text-align:center"><span class="icon">🧠</span><h3>Awareness</h3><p>The biggest defense — learn to recognize phishing emails and avoid clicking suspicious links.</p></div>
+<div class="card" style="text-align:center"><span class="icon">🔐</span><h3>Strong Passwords</h3><p>Minimum 12 characters, mix of upper, lower, numbers, and symbols. Use a password manager!</p></div>
+<div class="card" style="text-align:center"><span class="icon">🔄</span><h3>Updates</h3><p>Always keep your software and OS updated — patches fix known vulnerabilities.</p></div>
+</div>
+<p style="margin-top:16px">💡 <strong>Tip:</strong> Follow these 5 things and you'll be safe from 90% of attacks!</p>
+</div>
+
+<!-- ═══════════════════ PART 2 ═══════════════════ -->
+
+<!-- S12: Part 2 Title -->
+<div class="slide" id="s12">
+<p class="part-label">Part 2</p>
+<h1 class="glitch" data-text="Security &amp; Career">Security &amp; Career</h1>
+<p style="margin-top:8px">Now let's understand security frameworks, defense strategies,<br>and how to build a career in cybersecurity 🛡️💼</p>
+</div>
+
+<!-- S13: CIA Triad -->
+<div class="slide" id="s13">
+<h2>🔺 CIA Triad</h2>
+<p class="desc" style="margin-bottom:16px">The 3 pillars of security — every security decision is based on these</p>
+<div class="cards c3">
+<div class="card"><span class="icon">🔒</span><h3>Confidentiality</h3>
+<p>Only authorized people should be able to access the data. <br><strong>Example:</strong> WhatsApp's end-to-end encryption — only you and the receiver can read the messages.</p></div>
+<div class="card"><span class="icon">✅</span><h3>Integrity</h3>
+<p>Data should not be tampered with — what's sent should arrive unchanged. <br><strong>Example:</strong> When you transfer $100, exactly $100 should arrive, not $10.</p></div>
+<div class="card"><span class="icon">🌐</span><h3>Availability</h3>
+<p>The system should be available whenever needed. <br><strong>Example:</strong> A bank website should work 24/7 — it shouldn't go down from a DDoS attack.</p></div>
+</div>
+</div>
+
+<!-- S14: Defense in Depth -->
+<div class="slide" id="s14">
+<h2>🏰 Defense in Depth</h2>
+<p class="desc" style="margin-bottom:16px">If one layer breaks, the next layer still protects you — just like a castle!</p>
+<div class="steps">
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--purple),var(--blue))">1</div><div class="step-body"><h3>🌐 Perimeter Security</h3><p>Firewall, IDS/IPS — blocks external attacks. Like the outer wall of a castle.</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--blue),var(--cyan))">2</div><div class="step-body"><h3>🔐 Network Security</h3><p>Segmentation, VPN, encryption — keeps the internal network safe. Like the inner walls of a castle.</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--cyan),var(--green))">3</div><div class="step-body"><h3>💻 Endpoint Security</h3><p>Antivirus, patching, device management — keeps every computer/phone safe. Like the castle guards.</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--green),var(--yellow))">4</div><div class="step-body"><h3>📊 Data Security</h3><p>Encryption, access control, backup — data is the most valuable asset. The castle's treasure room!</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--yellow),var(--orange))">5</div><div class="step-body"><h3>👤 User Awareness</h3><p>Training, phishing simulations — you are the final defense! The castle's trained soldiers.</p></div></div>
+</div>
+</div>
+
+<!-- S15: MITRE ATT&CK -->
+<div class="slide" id="s15">
+<h2>🗺️ MITRE ATT&amp;CK Framework</h2>
+<div class="cards c2">
+<div class="card"><span class="icon">📖</span><h3>What Is It?</h3>
+<p>A knowledge base that documents real-world attack techniques and tactics. Think of it as an encyclopedia of hacker moves!</p></div>
+<div class="card"><span class="icon">🎯</span><h3>Why Is It Used?</h3>
+<p>Security teams use it to understand how attackers operate — so they can build better defense plans.</p></div>
+<div class="card"><span class="icon">🔢</span><h3>Structure</h3>
+<p><strong>Tactics</strong> = The attacker's goal (e.g., Initial Access)<br><strong>Techniques</strong> = The method to achieve the goal (e.g., Phishing)<br><strong>Procedures</strong> = Specific implementation details</p></div>
+<div class="card"><span class="icon">💡</span><h3>Beginner Tip</h3>
+<p>Visit the MITRE ATT&amp;CK website and explore the matrix — each cell represents an attack technique. Take your time exploring!</p></div>
+</div>
+</div>
+
+<!-- S16: Incident Response -->
+<div class="slide" id="s16">
+<h2>🚨 Incident Response</h2>
+<p class="desc" style="margin-bottom:14px">The attack happened — now what do you do? 3 simple steps!</p>
+<div class="cards c3">
+<div class="card" style="border-color:var(--red)"><span class="icon">🔍</span><h3 style="color:var(--red)">1. Detect</h3>
+<p>First, identify that an attack has occurred — use monitoring tools, alerts, and check for suspicious activity. The faster you detect, the better!</p></div>
+<div class="card" style="border-color:var(--orange)"><span class="icon">⚡</span><h3 style="color:var(--orange)">2. Respond</h3>
+<p>Contain the attack — isolate affected systems, change credentials, and inform your team. Quick action = less damage!</p></div>
+<div class="card" style="border-color:var(--green)"><span class="icon">🔄</span><h3 style="color:var(--green)">3. Recover</h3>
+<p>Restore systems, apply patches, recover data from backups. Do a post-incident review — what went wrong and how to prevent it?</p></div>
+</div>
+<p style="margin-top:14px">📋 <strong>Pro Tip:</strong> Every company should have an Incident Response Plan ready — BEFORE an attack happens!</p>
+</div>
+
+<!-- S17: Cybersecurity Careers -->
+<div class="slide" id="s17">
+<h2>💼 Cybersecurity Careers</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🎯</span><h3>Ethical Hacker / Pentester</h3>
+<p>Companies hire you to hack their systems — legally! Find bugs, report them, and earn money. 💰</p></div>
+<div class="card"><span class="icon">📊</span><h3>SOC Analyst</h3>
+<p>Work in a Security Operations Center — 24/7 monitoring to detect if any attack is happening. Best entry-level role!</p></div>
+<div class="card"><span class="icon">🐛</span><h3>Bug Bounty Hunter</h3>
+<p>Freelance hacking! Companies pay you to find bugs — start on HackerOne, Bugcrowd. Work from anywhere!</p></div>
+<div class="card"><span class="icon">🔍</span><h3>Security Analyst</h3>
+<p>Plan an organization's overall security strategy — risk assessment, policy making, compliance checks.</p></div>
+<div class="card"><span class="icon">🔬</span><h3>Digital Forensics</h3>
+<p>Collect evidence after a cyber crime — be the detective of the digital world! Work with police and agencies.</p></div>
+</div>
+</div>
+
+<!-- S18: Certifications -->
+<div class="slide" id="s18">
+<h2>📜 Certifications Roadmap</h2>
+<p class="desc" style="margin-bottom:14px">Step by step certifications — from beginner to advanced!</p>
+<div class="steps">
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--green),var(--cyan))">1</div><div class="step-body"><h3>🟢 CompTIA Security+</h3><p>The best starting point! Covers security basics — networking, threats, cryptography. Industry recognized and beginner friendly.</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">2</div><div class="step-body"><h3>🟣 eJPT (eLearnSecurity)</h3><p>Junior Penetration Tester — it's a practical exam where you hack real labs. Best for hands-on experience!</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--blue),var(--purple))">3</div><div class="step-body"><h3>🟣 CEH (Certified Ethical Hacker)</h3><p>EC-Council's famous certification — covers ethical hacking methodology, tools, and techniques. Highly valued in the industry!</p></div></div>
+<div class="step"><div class="step-num" style="background:linear-gradient(135deg,var(--purple),var(--red))">4</div><div class="step-body"><h3>🔴 OSCP (Advanced)</h3><p>Offensive Security's gold standard — a 24-hour practical exam! After this, you're a "real hacker". Top-tier certification! 🏆</p></div></div>
+</div>
+</div>
+
+<!-- S19: Final Motivation -->
+<div class="slide" id="s19">
+<img class="logo-title" src="sidebar-td-logo.svg" alt="TuteDude" style="margin-bottom:30px">
+<div class="final-text glitch" data-text="KEEP LEARNING KEEP HACKING" style="margin-bottom:24px">
+👉 KEEP LEARNING KEEP HACKING 👈
+</div>
+<p style="font-size:1.1rem;color:var(--muted);margin-bottom:20px">Every expert was once a beginner — never stop learning! 🚀</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+<span class="tag">🔓 Hack Legally</span>
+<span class="tag">📚 Never Stop Learning</span>
+<span class="tag">🐛 Find Bugs</span>
+<span class="tag">🛡️ Protect Systems</span>
+<span class="tag">💰 Build Career</span>
+</div>
+<p style="margin-top:30px;font-size:.85rem;color:var(--muted)">Made with 💜 by <strong style="color:var(--neon)">TuteDude</strong></p>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ════════ NAV ════════ -->
+<nav id="nav">
+<button id="prevBtn" onclick="changeSlide(-1)">◀ Prev</button>
+<span id="counter">1 / 1</span>
+<button id="nextBtn" onclick="changeSlide(1)">Next ▶</button>
+</nav>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+let cur=0;const total=slides.length;
+function showSlide(n){
+slides.forEach(s=>{s.classList.remove('active')});
+slides[n].classList.add('active');
+document.getElementById('counter').textContent=`${n+1} / ${total}`;
+document.getElementById('progress').style.width=`${((n+1)/total)*100}%`;
+}
+function changeSlide(d){const n=cur+d;if(n>=0&&n<total){cur=n;showSlide(cur)}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')changeSlide(1);if(e.key==='ArrowLeft')changeSlide(-1)});
+showSlide(0);
+</script>
+</body>
+</html>

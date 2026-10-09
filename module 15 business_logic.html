@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 15 – Business Logic Vulnerabilities | TuteDude</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --border: #e8eaf0;
+      --text: #16192b;
+      --muted: #6b7280;
+      --accent: #5b5ef4;
+      --accent2: #7c3aed;
+      --accent-lt: #eeeffd;
+      --red: #e53e3e;
+      --red-lt: #fff5f5;
+      --red-bd: #fed7d7;
+      --green: #16a34a;
+      --green-lt: #f0fdf4;
+      --green-bd: #bbf7d0;
+      --orange: #d97706;
+      --orange-lt: #fffbeb;
+      --orange-bd: #fde68a;
+      --blue: #2563eb;
+      --blue-lt: #eff6ff;
+      --blue-bd: #bfdbfe;
+      --purple: #7c3aed;
+      --purple-lt: #f5f3ff;
+      --purple-bd: #ddd6fe;
+      --code-bg: #1a1b2e;
+      --code-txt: #e2e4f0;
+      --r: 12px;
+      --r-lg: 18px;
+      --shadow: 0 2px 16px rgba(0, 0, 0, .07);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, .10);
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+      overflow-x: hidden
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes slideRight {
+      from {
+        opacity: 0;
+        transform: translateX(-18px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(91, 94, 244, .3)
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(91, 94, 244, 0)
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0
+      }
+
+      100% {
+        background-position: 200% 0
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+
+    @keyframes countUp {
+      from {
+        opacity: 0;
+        transform: scale(.8)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    @keyframes lineGrow {
+      from {
+        width: 0
+      }
+
+      to {
+        width: 100%
+      }
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      40% {
+        transform: translateY(-8px)
+      }
+
+      60% {
+        transform: translateY(-4px)
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .55s ease, transform .55s ease
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity .5s ease, transform .5s ease
+    }
+
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0)
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+      animation: fadeIn .4s ease
+    }
+
+    .topbar .brand {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      letter-spacing: -.3px
+    }
+
+    .topbar .sep {
+      color: var(--border);
+      font-size: 16px
+    }
+
+    .topbar .crumb {
+      color: var(--text);
+      font-weight: 500
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(130deg, #4338ca 0%, #5b5ef4 45%, #7c3aed 100%);
+      color: #fff;
+      padding: 64px 48px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none
+    }
+
+    .hero .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, .15);
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeUp .5s .1s both
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4.5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      animation: fadeUp .5s .2s both
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .hero .sub {
+      font-size: 15.5px;
+      opacity: .85;
+      max-width: 600px;
+      margin: 0 auto 28px;
+      animation: fadeUp .5s .3s both
+    }
+
+    .hero .pills {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .5s .4s both
+    }
+
+    .hero .pill {
+      background: rgba(255, 255, 255, .15);
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12.5px;
+      font-weight: 500
+    }
+
+    /* ── LESSON TABS ── */
+    .lesson-nav {
+      display: flex;
+      gap: 14px;
+      max-width: 960px;
+      margin: 30px auto 0;
+      padding: 0 28px;
+      flex-wrap: wrap
+    }
+
+    .lesson-tab {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 22px;
+      cursor: pointer;
+      transition: all .25s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      box-shadow: var(--shadow)
+    }
+
+    .lesson-tab:hover,
+    .lesson-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(91, 94, 244, .1), var(--shadow)
+    }
+
+    .lesson-tab .num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 5px
+    }
+
+    .lesson-tab .title {
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.4
+    }
+
+    /* ── MAIN ── */
+    .main {
+      max-width: 960px;
+      margin: 36px auto 0;
+      padding: 0 28px 100px
+    }
+
+    /* ── LESSON HEADING ── */
+    .lesson-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 32px;
+      margin-top: 4px
+    }
+
+    .lesson-heading .icon-wrap {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      animation: float 3s ease-in-out infinite
+    }
+
+    .lesson-heading h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.5px
+    }
+
+    .lesson-heading p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 3px
+    }
+
+    /* ── SECTION TITLE ── */
+    .sec {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 40px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text)
+    }
+
+    .sec::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 24px 26px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow)
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px
+    }
+
+    .card p {
+      color: #374151;
+      font-size: 14px;
+      margin-bottom: 8px
+    }
+
+    .card p:last-child {
+      margin-bottom: 0
+    }
+
+    /* ── CODE ── */
+    .code {
+      background: var(--code-bg);
+      border-radius: var(--r);
+      padding: 18px 22px;
+      margin: 14px 0;
+      overflow-x: auto;
+      position: relative
+    }
+
+    .code .clabel {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #5c6080;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .code pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--code-txt);
+      line-height: 1.7;
+      white-space: pre
+    }
+
+    .hg {
+      color: #a6e3a1
+    }
+
+    .hr {
+      color: #f38ba8
+    }
+
+    .hy {
+      color: #f9e2af
+    }
+
+    .hb {
+      color: #89dceb
+    }
+
+    .hp {
+      color: #cba6f7
+    }
+
+    .hm {
+      color: #6c7086
+    }
+
+    .ho {
+      color: #fab387
+    }
+
+    /* ── ALERT ── */
+    .alert {
+      border-radius: var(--r);
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start
+    }
+
+    .alert .ico {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .alert.danger {
+      background: var(--red-lt);
+      border-left: 3px solid var(--red);
+      color: #9b1c1c
+    }
+
+    .alert.success {
+      background: var(--green-lt);
+      border-left: 3px solid var(--green);
+      color: #14532d
+    }
+
+    .alert.info {
+      background: var(--blue-lt);
+      border-left: 3px solid var(--blue);
+      color: #1e3a8a
+    }
+
+    .alert.warn {
+      background: var(--orange-lt);
+      border-left: 3px solid var(--orange);
+      color: #78350f
+    }
+
+    .alert.purple {
+      background: var(--purple-lt);
+      border-left: 3px solid var(--purple);
+      color: #4c1d95
+    }
+
+    /* ── BLIST ── */
+    .blist {
+      list-style: none;
+      padding: 0;
+      margin: 0
+    }
+
+    .blist li {
+      display: flex;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.6
+    }
+
+    .blist li:last-child {
+      border-bottom: none
+    }
+
+    .blist .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      margin-top: 7px
+    }
+
+    /* ── CHECKLIST ── */
+    .chklist {
+      list-style: none;
+      padding: 0
+    }
+
+    .chklist li {
+      display: flex;
+      gap: 10px;
+      padding: 9px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed var(--border)
+    }
+
+    .chklist li:last-child {
+      border-bottom: none
+    }
+
+    .chk-y {
+      color: var(--green);
+      font-size: 17px;
+      flex-shrink: 0
+    }
+
+    .chk-n {
+      color: var(--red);
+      font-size: 17px;
+      flex-shrink: 0
+    }
+
+    /* ── TAGS ── */
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .3px
+    }
+
+    .tag-red {
+      background: #fee2e2;
+      color: #b91c1c
+    }
+
+    .tag-green {
+      background: #d1fae5;
+      color: #065f46
+    }
+
+    .tag-blue {
+      background: #dbeafe;
+      color: #1e40af
+    }
+
+    .tag-orange {
+      background: #fef3c7;
+      color: #92400e
+    }
+
+    .tag-purple {
+      background: #ede9fe;
+      color: #4c1d95
+    }
+
+    .tag-gray {
+      background: #f3f4f6;
+      color: #374151
+    }
+
+    /* ── GRID ── */
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px
+    }
+
+    /* ── SCENARIO ── */
+    .scenario {
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s
+    }
+
+    .scenario:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg)
+    }
+
+    .scenario-hd {
+      background: #f8f9fc;
+      padding: 13px 22px;
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .scenario-bd {
+      padding: 22px;
+      background: var(--surface)
+    }
+
+    .scenario-bd p {
+      font-size: 14px;
+      color: #374151;
+      margin-bottom: 10px
+    }
+
+    .scenario-bd p:last-child {
+      margin-bottom: 0
+    }
+
+    /* ── FLOW ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0
+    }
+
+    .flow-step {
+      background: var(--accent-lt);
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: transform .2s
+    }
+
+    .flow-step:hover {
+      transform: scale(1.04)
+    }
+
+    .flow-arr {
+      color: var(--muted);
+      font-size: 20px
+    }
+
+    /* ── ATTACK DEMO WIDGET ── */
+    .demo-widget {
+      background: var(--code-bg);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin: 16px 0;
+      border: 1px solid #2a2d4a
+    }
+
+    .demo-widget .demo-bar {
+      background: #13142a;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #2a2d4a
+    }
+
+    .demo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%
+    }
+
+    .demo-bar .demo-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #7c8db5;
+      flex: 1
+    }
+
+    .demo-body {
+      padding: 20px
+    }
+
+    .demo-field {
+      margin-bottom: 12px
+    }
+
+    .demo-field label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #5c6080;
+      letter-spacing: .5px;
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .demo-input {
+      background: #0f1024;
+      border: 1px solid #2a2d4a;
+      border-radius: 6px;
+      color: var(--code-txt);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 8px 12px;
+      width: 100%
+    }
+
+    .demo-input:focus {
+      outline: none;
+      border-color: #5b5ef4
+    }
+
+    .demo-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .demo-btn:hover {
+      background: #4338ca;
+      transform: translateY(-1px)
+    }
+
+    .demo-btn.red {
+      background: var(--red)
+    }
+
+    .demo-btn.red:hover {
+      background: #c53030
+    }
+
+    .demo-response {
+      background: #0a0b1a;
+      border: 1px solid #2a2d4a;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--code-txt);
+      line-height: 1.7;
+      min-height: 50px;
+      transition: all .3s
+    }
+
+    .demo-response.success-res {
+      border-color: #16a34a;
+      color: #a6e3a1
+    }
+
+    .demo-response.error-res {
+      border-color: #e53e3e;
+      color: #f38ba8
+    }
+
+    /* ── PROGRESS STEPS ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      position: relative
+    }
+
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 44px;
+      width: 2px;
+      height: calc(100% - 12px);
+      background: linear-gradient(to bottom, var(--accent), var(--border));
+      border-radius: 2px
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(91, 94, 244, .2);
+      animation: pulse 2.5s infinite
+    }
+
+    .step-content h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .step-content p {
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.6
+    }
+
+    /* ── COMPARISON TABLE ── */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px
+    }
+
+    .comp-table th {
+      background: #f3f4f6;
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid var(--border)
+    }
+
+    .comp-table td {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      vertical-align: top
+    }
+
+    .comp-table tr:nth-child(even) td {
+      background: #fafafa
+    }
+
+    /* ── DIVIDER ── */
+    hr.div {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 50px 0
+    }
+
+    /* ── HIGHLIGHT BOX ── */
+    .hbox {
+      border-radius: var(--r-lg);
+      padding: 22px 26px;
+      margin: 16px 0
+    }
+
+    .hbox.purple-hbox {
+      background: var(--purple-lt);
+      border: 1px solid var(--purple-bd)
+    }
+
+    .hbox.orange-hbox {
+      background: var(--orange-lt);
+      border: 1px solid var(--orange-bd)
+    }
+
+    .hbox.red-hbox {
+      background: var(--red-lt);
+      border: 1px solid var(--red-bd)
+    }
+
+    .hbox.green-hbox {
+      background: var(--green-lt);
+      border: 1px solid var(--green-bd)
+    }
+
+    .hbox h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 10px
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #16192b;
+      color: rgba(255, 255, 255, .7);
+      text-align: center;
+      padding: 36px 24px;
+      font-size: 14px;
+      line-height: 2.2
+    }
+
+    footer .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      color: #a78bfa;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+      animation: float 3s ease-in-out infinite
+    }
+
+    footer .brand-f {
+      color: #fff;
+      font-weight: 700
+    }
+
+    footer .td {
+      color: #60a5fa
+    }
+
+    /* ── MISC ── */
+    strong {
+      font-weight: 700
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f1f2f8;
+      color: #5b5ef4;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    @media(max-width:640px) {
+
+      .g2,
+      .g3 {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        padding: 40px 20px 32px
+      }
+
+      .main {
+        padding: 0 16px 60px
+      }
+
+      .lesson-nav {
+        padding: 0 16px
+      }
+    }
+
+    /* Stagger reveals */
+    .stagger-1 {
+      transition-delay: .05s
+    }
+
+    .stagger-2 {
+      transition-delay: .12s
+    }
+
+    .stagger-3 {
+      transition-delay: .19s
+    }
+
+    .stagger-4 {
+      transition-delay: .26s
+    }
+
+    .stagger-5 {
+      transition-delay: .33s
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="116" height="47"
+      viewBox="0 0 116 47" fill="none">
+      <style xmlns="" class="adjust-screen-brightness" media="screen">
+        html {
+          filter: brightness(1.12) !important;
+        }
+      </style>
+      <rect width="116" height="47" fill="url(#pattern0_640_1276)" />
+      <defs>
+        <pattern id="pattern0_640_1276" patternContentUnits="objectBoundingBox" width="1" height="1">
+          <use xlink:href="#image0_640_1276" transform="matrix(0.002 0 0 0.00493617 0 -0.0380426)" />
+        </pattern>
+        <image id="image0_640_1276" width="500" height="218"
+          xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAADaCAYAAABQB7B4AAAgAElEQVR4AeydB1hTV//H6b/v2/Z927dv3/0K1NHa2lo7tO6NA/fWuvdEJAMICI43Kiom7L33jIQVEhIIRFZYIWEYBIKi4rZqm9aooNz/cwI3hnADOFk/nuc8595zc8895/P7cb/3nHvOuQYG8AcEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQOCNEbhb89DwnuKesTpcu2eMSbA/vrGLQcYDigCGYe/83KgyQr71c63KCJNj7w0oAFBZIAAEgMDbIlCd3LhQdPS8MPeYPC//ZHWe2Lkmt9C1LqzUu96mMvKypSL9FlUhuL7kUvb1Ebcrf/lMqcT+8bbKBtfp/QSwW9iHv9x6NOxK6e3P6vl3hp9nXzOpTrxGLQ+9aFniWW9d4Fznk3/mQk6uQ3VeDl1+LvfEeapEIoEHxt5vWighEAACfY1AveA6LcOy4mGGVQXWGsqxDKvypwKrchVKz7SufJhhU3E3y66yUkQ/L0U35xLvereq2Ea6PKlxkyLr+ph7V3775o78zkeYCPsDhmH/19cYQHk7J4Ba2RiG/eFW/W//biy7/11V3JXFVfFX/lfqX39G7FLLyz1VLc06WikV2pSXZ9pU3siwrniIfEftQ1YVTRlWyKcqMIFlRXMO/Xy4XHTno86vCEeBABAAAkDghQnUZV6noRuvwKocUwfLckyABz1pfEvZE4GV7LHAuuKB0K6yNvvo+fP5Zy6kl3jXu8tCGygXeI0zKngK4xs3bvwZicELFwpO6FEC6MHsVsWtD6+X3h0hT7s6TeKv2FXio/A551BdkGVfdSHDpuI236r8kcCq/DHfUtbSzm+QzyD/0fadtjS+ZXlzNl0eAYLeo+aFiwMBINBfCdQJrtPSLWUqvmU59kqBWv4snSprSreU/c63Lr+cRa8sKvKqCy0Pv3TgfOrVcXJ+49/l8P6017qRXH7no4vCa1+eT7iyJN/twtHcMzVxQrvKSr51xSW+pexXZNtX8g/LciydCoLeax0ACgYEgEDfJ4ALejpVfcNFN93nofUm/HwfHSNK0z6nbZtHlbXwKLLmdMvyX/m2FXXZdHlKnlPdGVno5Q11gutzFaJrxtA933P+0yj/9e9VSVc/r05uXFHsqdiZc7o6WHi4SsazKr/OsyxX8ajlze18gcDGhL5A5B9taSjPTGih95zR4cpAAAj0bwI1gus0LkWm4lFlmFZ4KjxceZ1vW3GJS5U2cKnSBzyK9AmXKmviIqFu/9vW8yj4+eXP89GkyTAuRfaUS5U95lJldwQHy69mH68W5bvUnjyfeG1Lg+jGV6h7vn+T7vnaXSu+9o9K1uVJxQEXbc8xa85mHKmU8G3Kb3Apsntcarl+2xLZWystjSJr5lJkTWkU6e9cquwK11J6KeNw5RW+bcUjbV/hUmTNmYcroMu9510BSgAEgEB/JIAEPY0sVXEpatFFwoulUWTX6/g39l3OuT1ZnnxjWllEw7ayoAaXHIbcP+u4PJ9LK7+QRiprSCNLH6aRy56kkdU3dHSe+nw8r87208iyZ2nk8kdca9m9jKOV5/NcaqIrz17Ze7Pk3jcYBtPmXpev3VNgH5eGXxpf6FN/WEiXp6XbVFxKo0p/TyNLn6VRpC3aturMXm1+gaWRpU/SyNJHHLL0OtdKVpNxpFJ67uT58ALXGrfSwIuUsojLs+oF1ydfK/55VoGHIi6NImvSXIMMgv667Ar5AAEgAAQ6EECCziFLVehmnkaWYRy1oEvr5ZzG8do/Rt3jKFy7oPwHGtV+Kevm+Mr4q+ZF3vXHz52uDubbVpZwqdKraWTZQw5Z+pRDkWIcsrQ1P5Rv2zaKNddSX6/td2qBkSnRw0Kecw3rfErjbuX1xyNgUJ22FbreRrxuSG78Wc69NaHQu/5QxuFKQRpVdgXZmEOWtiD2yMbqQFY/vKntgachH1D/hizFUsllLRyy9FEaRabkUsvr+Acrc3OYNa6S0IaDF1IbZ9yq/22U6prKmMVivdvmH+0GQJ5jykkcctlv+LU4ZFlzBrTQuzYi/AIIAAEg8DIEkKCnkspUqWQZ1hqQCEvr5UntBb2rvO/feDT4Qvq1SbLYy9a5ThdCBEfLC9NossZUqvTXVLL0UQqprCVVLRJIKJ5fq30aOibFUkllzzgUmZJvX1mS713HrEq8MleRe/NfIhH2h67KMVCPKxTY+w3ZtyYU+120zaSf56dSZZdTSVJVKlnaLe7IPilkaVMquUzJocrupNvJJEK6PEHsXXekgtW4s0507QflNeULrUGQw6g2R/lpbEwCQR+o/gn1BgJA4C0QQIKeQipTpZClmDqQ1C3mFxZ07aKKRKI/NMhuDr2QeXNmecLVfbmutaeEDvL0NNtyOYciu5tCUgv8sxSSFNMEdH18X6ssKeSyx6kU6fXM4/JzpcGXaHLutR9q8u/+Rft6A3UbY2Hv1mb9bFQafmm16ExNEOKbQpY9TG4VZ409cbtq2ziFJG1JIUmfpqAWtKX0Uvrhyqzsk9VeYn+FeWFkzdJ60Z3ht27d+vBV2IoY1eYppDKl5vokaTP/ELxDfxWmcC4QAAJAQC+BasF1WrJFmSqZJMXwkEJ+8Ra63gu0Hbh96ff/VKRdHSWNvrRFxKx25B2p4KRaldUkkSS/JluUPcWvrS9OsihrSSZLf+UeLL8gcqkJksU3LK/JuGqIFjzp6tr97XhjI/YnOefm+Dy32oOCI5XpKVTpzWRSWZM+ds/Ty1qSSdKmJIuyuxxLaVnG8cqzBZ51NrKoK1NqxT8bSV7zkr9I0JMsypSa61tIm9NB0PubO0J9gAAQ6C0EqtOv05IsJKokizIMD8mksldqoXdVNyTCqAtdEqIYg2763CMV7GSStDbRokyZZCFpSSKhskjbwvNytaahfcmTFIrsOp9+XljoX08q5178Er3H7eq6ff34b7ewf1ewLs8SMS6c5tjIpMnkst+SLCTPcLt1jBFDNb9WEbeRSTNPVAbkeddukYQpPm8UN/79TTIROlabq22qtmcZlnigrJkLgv4mkUPeQAAIDGQCSNATD0hUiRbqGy6GYjaprL78Bd+hvwpDmajhk+KIi2PzPOsO8elVeclU6Y3EA5In6jKhcuHhgNY2KucBybMkUtnPHFtZQa7PBedrkrsmGIa9Ujfxq9TjTZ1bX1D/74qUq+uymBfOJlvKrrAtyh6yD0haNFxwPloxYpNoIb2XYiUrzzwtD87zq1svT2kcXlHxat3oL1JHJOhsc4kSLyf7QFkzx64cpq29CET4LRAAAkCguwSQoLMPSFTsA0ggW0PCgdK3Kuh4WVHL/VLR7f+UJTbMz/dWuHAPVxYkkspuJphLHicckGjKx9bZTjggaWEfkDxOtS2vy/dR+Cjy7s581fe/eJl6Kkaj1W8qfvuXNKFhPe94RUIiRXqdfUDyFLfR8xjnIsESDpS2JBwoe5hsKb0kOFHFLQy+uA8tHoMGzPVEPTIcq80TzCXK1rJKsARzEPSesANcEwgAgQFCAAl6gnmpCglmgjkSBbUw9IigayNHgobEXRJ1yTSLWeOabCWVJZhLfj27v/RZaxlROcvayouXW12HJ0lWUoXIrcavhn/TBE3h0s63t2+jeiukN/8lPXt1neC4PJFNLruZcEDytENdNbZqrTPbovQy51AlL99HYV+R2jARrcWO8urJ+mY4njc/ay5R4vY6ay6BFnpPGgSuDQSAQP8mUJV+nRZvXqo6ay7BWOYSrDXumRa6PtJooRk5/+Y3OV615hw7WcrZA5JbZ80lT1F58TKjcmvXId68FAl7ba53jW9D4d2ZvX0deTSPG33NrCy2YS33eAU7gSS9geqI10s3jt9f2sLaL3mcQCmr5zucDyyLbph3UXL/r/oY9kQ6EnSWuUSJl521X9KcDF3uPWEKuCYQAAIDgUBVeiMtbn+pKn6/BGsNpVi8eUmPt9D1sb8qvWtYEtOwnXv8fGoCuexmnFlpc5u4tZUf1aMUY+2XqEP8/tLHyTRZdb5/He2q5JfPe2JUfEMD9oE888bgq+X3TGvSr4+4kvfL35CA43VsFDf+qfzsVVPBKTnr7AHJtfj9kmZUfmQPPH6+Xfos3rz0QaKVtJDvKHer5DUuuH8R61VCjteLf/K8efz+UiV66FL7lpmkOfkgvEPH+UAMBIAAEHitBJCgx5qVquL2l2Jx+yWYOjbrvYKOKo+6kn+uVRmVJVzZxHOQhyRQJIq4/SVNrXVA9dCqi3q7FIszL73HOVKRWRRxaXOD6MEnrxWinsyQkFdwri9JPyX3SLGTFSVZy64kWsvKkw+VJ/Adq+zRanxy/s3xfMcLJ1lkyfm4/aVtdWizA172/aVYrFlJU/yB0huph2U5Od511vLkKyOxXv71OiTocftLlc/9qhQEXY+vQDIQAAJA4JUJVHCRoJeoYs2QaLSGuF4u6NqVRt/WFsfUzM84UxGUYCk5H2tW8givR4d4X8mzeIvSKzyHyoDKtOtztFvJ2nm+ju0GUcMHWW4XDpylSBRIjGPNSlraytMSY1b6NNas5HeWZVkVCmg75vlxjR1af1/SEmtecpfzv8rogpBLq+Xchv/2lbXu+ScrzWPMSpUaO+wrbU6ykcIo99fhYJAHEAACQECXABL06H0lqhizUux5KKkvfYvT1nTL9DL7qNu6SnB9spBR7RZHksijzUoePa9Pu7ph0WYlT5CQirxqbG9X/fL5y1yvs3OQmAsYcotY89IrMftKtLhql6MUi95X0oICUTnVx8xKfk06KMs7F1RNlXBq/9nTg9w6qzPRMS4S9H0lSk399pU2s0HQiVBBGhAAAkDg1QkgQY/aV6KK3leCBKY1mPU9QcdJoClalZxrkzj0KveY/SWNUftKnmrqhddvXwkW1SqmvyYdrjhXGn951b172Md4Hq8aF4TWr4s9UHqF6LpdpUXtK26JMiv+JZ5SlpcbWE9rrP71i766aA73RKV59L4SpVadQdBf1bngfCAABICAPgJI0CP3lqii9pZgeIjcV1xfynqxj7Poy7+n0tF0tfKUxk0celVq9P6SB5F7i1uikJBr1RPto/TYA6WXM10uuChyb4581eVPbwlufcihV8VG7i1p1r1Wu31UDp3yRO4rfhRHLi3IcKq2uVh054u+1iLXtTUS9Mi9JUqtejYnWEOXuy4n2AcCQAAIvBYCxQl1tIi9xarIvUjc2sK+4npxdG27z6e+lov1QCZXa+4aigKrD8VbS8ojzYp/j9hT3ILXMwKvrzou/p1tIxUXRNVbyUSylx40lxNR9XUMWVKFX0NfjK7d7vpmxU84p6RxYtbFb9/ku/23aYLkYzLziL3FSg2DPSXNcdSyCLlI/tHbLAdcCwgAASAwIAggQQ/fU6yK2FOMacLe/iPoyIgNDQ0fSLgNE/iu1Y4xJIk8fHdxM6preFvA6x2+p6glcn/xHR6zwgEtavMyDiD0qpwUaVZcr503vo3i59dqvT6+H21RcruMV7/2Za7ZW89Bgh6+p1ipVX8Q9N5qLCgXEAACfZ+AjNNIC9tTrMJvumFI5Pb2/S53Isugbviy5KvzOMerEsL3lFwP213Uoq7vnmIMxXgI31dyL/VEVbw8+9YEonw6SxN6XZgUvq+4Hs8XccXzxdN099FvIg8UX5YmNs7oLO++diz5RKV52J5ipabeu4vbBP0OtND7mjGhvEAACPR+AjJuIy10d5EqdHcxFrq7CGuNkaBf6hdd7roWQN3Zl6pu/yfLu25blEVpSeiuoidtdcbrro7Ddhc1sWhSUWFsw0wM6/5a6AUxikkRZiX1RHnqTdtV9CzaoiRLwr48SLe8fXk/+VileejuYiVe77DdRc3R6i53EPS+bFcoOxAAAr2UQBmnkRa8u0gVsqsI04TdxfXifirouBnodPr/nedf+z7xWHlI2J6im5q6qzkUq1kE7yp6GnGg9HxuaD0NrY2On9tZXJ3T+EW8dVl5yK7WPFrzxbfxGLHGt4ux4J1FzWdtywL62rrznXFAx5Cgh+wqUuJ1Dd4Fgt4VMzgOBIAAEHhpAkjQA3cVqYJ3FWF4CNrV/wUdB3al8pe/iXzrtkWTSwqDdxY+xhlox6F7i2/znKp9r5Tc+wY/T1/c2Ij9ie9e5xa8q/Chdh6dbYfsKb6W5Ve3Xl+efTU98VilefCuIiVe9yAQ9L5qSig3EAACfYEALuhBO4swTRhAgo5shLGwd0sTLo+OtZXFB+8seqjhoM1kd9GjZIfK9Nq8a993ZdeylMbhUVRJPHpQIsxLO9+dhU2J9IrY+orf/t1Vvn3teOIxmXngziIlziBwZ1FzFLUUVorra4aE8gIBINA3CJRxLtMCdhWqAncWYs/DwGmha1vpgvDal5wzct/A3UXXAtrx0LBpij9Unp6XWNulqOcFXPwyglIaF7hD/FDNdYcmDzXngB3iloCd4l9Zh2S86ty7Y7TL0V+2E47JzAN2FikDdxa11bkQBL2/GBfqAQSAQO8jgATdf0ehKmBHIaYJOwemoCPrNMgefCLwrN0feqD4csB28TMNE5zPdnFTBLmYKwqt+6EraxZFX/wi5VSlV5h5iTxwp/iG/3bx44DthY8DdotvhZNKCzhn5HZ1hT9/3VU+ffU4EnT/7UVKnKH/jsLmCGih91VzQrmBABDo7QRKOZdpftsLVf7bCzE8+O0s7PeD4jqzi0KheL8k6eq2MGpJrt82cRPOBY99txU0hZJKBSWJjSvRHPfO8rojv/NRQdzVUQLP2uV89xqHTJ86hjBQsVoUpTDu7V9L66xe3TmWcFRm7re9UIlz89te2BxBgS737rCD3wABIAAEXpgAEnTf7QUq321iDA9+2we2oCOIaHpbScKVbyJtpFwk4Dgb3+1iTB22iZ+GHii9WBDbQEIPAN0BLxKJ/tAT32PvTtnexG/ij8rMfbcVKtt4Yb5bxc3hIOhvAjXkCQSAABAwMChNuUzz2Vag8tkmxvDgC4KucQ258OZI1tGKVN/t4ic4H+04aF9xY054/1rhTVP5V9xAgu6zrVCp4YUEnQQt9FfECqcDASAABIgJIEH33lqg8t4qxvDgs11cn9vP56ET0yBOrS+9NYp9vCrVZ7v4Cc4Ij722FDQlnz7vLZfL3yM+e+CmIkH33ipW4qy8t4qbg0HQB65DQM2BABB4swSQoHttLVB5bRVjXlsL1MFnGwi6LvVLZbe/Szp9nuO1raDJa0srJ8TLUy3ocl8QdF1iBgaxR2XmXlvESo1vbUGCXgzT1jqighQgAASAwKsTQILuuSVf5blFLU5IoDDPrQXQQidAW5V1fXLg/qIL2qw8Nhc0JZyuAkEn4BV7uMzca0uBUotXc7AFCDoBKkgCAkAACLw6geKUyzSPLfkqjy0FGB5A0Im5yvPuDw7cXyL22FyAqcOWAswdCfpJEHQiYkjQ3TcXKHG/8thc0BwAgk6ECtKAABAAAq9OAAm6++Z8lfvmfAwPHpsL6nOj++fHWV6FmDzzxmD//UViNy1WbpvyQdD1QI06XGbutqlAifuV++b85gBzaKHrwQXJQKDHCGD3sb8+evRo6J07dz7CDLB3eqwgcOFXIyBOuUxz25Snct2Uj7luzsdQ7AaCTggVCbrv/iKxmhXOayMIOiEsAwMDJOiuGwuUbohVawBB1wcL0oFADxHwXMb69uTU4LRTU0OLHaeHprotjj4Rui1lvii08zU2eqi4cNnOCCBBd92Up3LZlI/hwXVTHrTQCaAhQffeXyR22ZinYeWyMa/prEMFvEMn4BVxuMzcZWOeEom52rc25jf7QwudgBQkAYGeI+C1KtacNIj5G9mQiZENGS3kQYzH1MHOl0N3cHaj9Th6rmRw5RcmIE65RHPZmKdy3piHaQIIOiFHtaDvKxJrOCFmG/KaYkHQCXkhQXfemKd02Zjf5lv5zb5m4tc6yh0t1INh2EfdDahLUd2t+ALn6OT9Z8LKQuJrJcBisd5FqyziQS6685FcJP9IxJKrYzmK9QVR63kYhv3xtRaqn2bmuTrOgvRfxsNWQUeizsRIhsxnpyaHZOQH1/yln1a7f1ZLnHiJxtyYq3LamIdpAgg6obHVgr63SOy0IQ9Th415GBMEnZAVSoywLzN32pCr1PjVhrzXKugSieSPQVuS9wZtZocGbkoK607w+ik2zHf92W79ljC/zYleEfvT+u36+3qN+RYPCJiCD/3Wsy28lseFui+JDXNdEBPmND8q7IxJaNjpmSFhTJPQsDMzW8Pp6aFhrSEk7PS0EPW2k2lUmOfy2DCPFbEnI8zS1vCdi0z4rpJBLBb27lusRp+5FJGgI1E/+oNvzfnsS11+iKrPVHQgFDQ/8RKNsSFXxdygFickUJjTprz6LBgU18H8SNC99orF2qwY63Ohhd6BVGtCmH2ZOXN9rlKLV7PPa2yhVwkv/cdmhCeXbMhoIhkym99GIBsx73oui9uup8qQ/BoIFEVX/mg/yqv6Ve1JNmQ+on7qdMv6M9fL9NF+We6LYo8nHc4xrUmBVqe2mfQJ+qGRXrXSbnxZUjsv2O5hAkjQz2zIVTHW52KMDa2BuSEXBJ3ALkjQPfaKxdqszqwDQSdApU5Cgs5Yn6vU8Fqf2+yx5/V1uRfFVP3Hergzn4Te+6nf/7V2F77JbZIh48HpqaE79NW5J9N5Hrn/ircVTBe4ivdkuhXuTj2e/01Pludlr10SXz3d/huvhtdpR9SFTDZkqmifuV11NAn3yHQumtjVh5Vetvx97Tx9gm4Pgt7XTGlggATdcX2u6sz6XEwTQNAJDakW9F1isaMWK8d1uU3R8A6dkBcSdMf1OUrcrxzXvV5BFwZW/cf687cv6Cd7maDT6aI/ME0iNtiO8BBYD3O9Yv2Z6y+0z9weHJ8QkNYga/iE0Di9OPFNCHr7hwOGyu5rr8qIPRwb9B6+F6N4K0UDQX8rmN/ORZCgn16Xo3Jcl4tpwnpooRPRxwX9tBar02tzm6KPwyh3Il7B9mXmp9fnKDV+9ZoFvSrl0ltvoVOMmVcZc6NMierbU2nh+9NMqJ8615INme16Ko586y29XXX7854q18tet2tBRz0y3Qmd99hYD3W57fcT+zAaaPeyZe0P54Gg9wcrttUBCfqpdTmqU+tyME1QC3rt+H5UzddSFUnmjcFuu8TiU2tbWZ1GzNbmNEUfL4dpawSEg23LzE+tzVGiB6BW38ptdn2NXe61otp/2n/tySIbMX8mGzLvdRYoRswH6F17+5aa5obfQjFST9u5ry8PihHznvUwl6vHxwUcC7ZJ6TUjfzEMeydgY+JR0iDGI9269UdBtxri8vOJCUH5xycFZx2fEJh1fJxfFv1Hv6wjo/2yjnzvm2X3lVcWbbhbltUwFzHZ0OkmeRATcWn3oKPNiTrY+XbwtmT7RnHjnwhceEAkgaD3IzPnJl6inVyXozqJRGptDqaO16EWOgi6rpmRoLvsEosRI63QFAWCrotKvR9oW2Z+cm2OEmd1am3OaxV0dBHvtexxITtTtobrC3tStkaZpW2NJvMPHB8fUNT2LlU9NQe/sVsOdn4QvCPVI9oifVu4WdrW8D0d84shCbamHDs3N7+XDahCgu6+NJaO5g7j9cHj/iboyHb0sf7CuoJrP9ytuWuoHa7W3DVUB+ldw5qMq4ZJ9MKhvqvPLj49PcSd9pmLvE3Y29kd52Qz3EPBts1eNFBXSANBJ7x99c3E3IRLNIe151QOa3MwPJxEgh4Ogq5rUSToTrsKxA4/PWfl8FNOUxQdWui6rNB+oG2pucPac0rcrxx+ahV0kejtd3FezLz4V8ac8BjSIMZT/EaOx1bDXK9nuBUuJapDb09Dgu48P7r/CfrIjoPi1II+2if1huTGP7trFzR3PcaCN4M+xj+CYogvnqLpmWkTeMbTo6N9+XnRlZ91N9/+9Du9gv61V21x3HmYttaXjJ0eXkU7sfac6sRPORgeHNbl1nN8y6HLXceQeSz5YOb2XPGJn85pWJ346VxT8KFS6HLXYYV2fSyLzE/8dE6J+9WJn3KanXbmRfTEO8sinuLjE1ODookE3XKo8/Vkh6wlBFXo9UlI0M/MCSUU9EMjPaVVBYo+9w49K6hk+sGvPTqMckeCfuR7r1SJqLbbgo4bkGWbOpg+zi+EbMhst4AK/lBHNmIqPVbEHDMYgOuYuy4P77CwDOJiN8KjNju4GAQdd6K+EGfG1dGO/yRSHV9zDtOEn87V86GF3sF8ktSLakHXcGpl1hT6PykIegdaBgb+tCLzY2tESi1ezU67C3pM0E9NDRBI6WcAACAASURBVCEUdNRC5zHz+qygO5uGEwv6t97Sq5KrfU7QC6Kl0+30tNCPjvZJrRV1v4Wu7ZZpZ3K+th/lnacRcZ2pjnZfeUhEQWXDtc8ZCNvuK2MIBd3+a6/avEgpCHpfcgLU5U5fLVIdW3MO0wQQdEIToi535s5cMX2NCKO38aKvETWFQZc7IS9/Wqk5fY1IqfGrNeeanXaLI3qiy13BU3x8akaoXkEXuBT2WUF37Y9d7gTz0NVd7mNerMtd2zFRb0Y8LdOaauz0K5GoU4ydHkST+GTtcwbCtt4u95FetcWwsEzfcoFWQc9W0VeLME1YI4IWOoEZkaCf2Z4r1nBSM8tuCqNDC50Al4EPEvTVIuVzXtnNTrvz+oWgs+jy90Lpog9Ct4k+ENFFH2AvuayoxF/yR/RVK1Foaz4oVvAU7xPxxNMkEuyPDaKGD1CQcG782XVBtCPRoLjD3/pUNFbe+hYtoIL/XjtG66XjeXYnRoIoYFZ8mONd9jXrUNb4oJ1J4z2WR48P2pI0PprKH59+umBcyknhf1gs+XvdyU/fb/RNW3tVQUfXk4sahztMDEKtdIKR74wWhklo8kXJxb/qKxuezuMp3kd2R/ZHfoDRX+4jJujjJ7j9UT4oT7RPf8n88PKhGPmWwFrwYX5Y+Te5QaXjC6Jk43h03se6/tWZoL/qSnFylvy9FHqGIcuGP953C2u87wZWq79Y8MenHj83LoYu+ifySe1yw/YrEDiHWuirslX/Wy3C8EBfBYJOhBQX9P+tes7q6KrsplAQdCJcbYKercT96ujq7GYmeofeA4PiXlcLHb3/j9yTtujUzPDTx0b7+hwd5etzbHygj+fyeJvC2AtDCUHoSQzdlvQJc07EIca0MJ+Tk4N8Tk4M8jk1OcSHMTvCyW9DwhdEp8VQ+d+4zoty8FmZ4OO7lu3jtzEh4Oh33qVI7HRbnbRhrj+H7uHERexK8wnZmuITtCXJx3cd28dnVYKPx9I4n4AN7G3o4zZE19FOQ2vmi4PKhgdsTNzBMAmNOzTSu5I62KWO+qlTHcXYqY6KwmCXOpvPXGvp4/xynedFnYknp88riir6WDuf7m6/SUGn0+n/F76HSyMbMola6S2HR/rk5/lLBusrK1oPnm1/zsRrebwTsjuyP320r8/JacEW/pvYg/SdR5TOWsN698zM8NWnTUK9T00N8aGP81X7AGNmmJfnStbSl/3SWeKp4n+E7+YuZs6NPH5iQuDZw9/7Vh0c4VF35Bvv2uPj/PhnZoe5e66MXRuyg/2ZmCX+k+eaOLLux1mQL73sSnFotoCIUfLf0G2c5Y7TQp0Pf+tTQB3a6i9qX0H+8qlLnfVQ19ojP/iI3BdG+0bu465KOZPfa6aDEtmrT6QhQT+6Klt1dFU2dnSVCGuNs6GFTmA9JOint+eKj6hZtfI6siq7KRjeoRPQQoPiSs2PrMpWtvqVCDuyKrv5dB8X9KBtyUush7rUtbaI0bz21kAxdlJ6rYhzxiTd/8JXlAVvItXYqQbPA48pxsyfAzck7dSFKhKJ/hC2O/UYGsBFMWQ0UQyZ6kAk5ri4U4ycmilGzCZ1aPs9OpdsyHxCH+Of3iC/81/d62jvox6DeEvBjuNjA7ItP3VCc/2b8byJY/WCL49pQ13rXebFBKQeyX7h5WffpKCjuvGcikZaDXE+T1R+q2EuDbEkwWRtBtrbgRvZxvajvHMohszHuL1aY+b9Y+MDPaLovG4/xKQdzPub7Zeu8bq+hNYUcJwREq4oUnQ7L3W9PHjvx1EzTE9OCmJbDXG5htayJxu2n9XR5itPqMbMO3ZfuZU6z4t0RNci6uF5GUFH8/mTDouWn54WnG41xPkG2VA9nZKgN6R1pkHrss2MJuuhrlfPTA/zTaXnzJLLX62HR9teA277XEI97fDKLBUSKXVYqY5B0Ak8AQn6ye254sOIUSsn7PDKLBB0AlYoyUst6FlKLVZ9XtCT6Dmm1kNcG3XFAN2YDn/rlSUOLzfSg6NDcox5+iSKkVO9bl4UI6dfAtYl7tY9AT0sBG5O9mgTEMI51bp56d9ntBz6xjtDwq7W26pEXcAeS+PMrIa6NHT20KD/GsxHR0Z5pUbt4X6rW5fO9t+0oHtY8N4/8r1PLPr4i27ZKcbMB2E7Ujs8TOHl5TJE/z30na+QiIf1EFdF4pFzk/DfdhWzqPy/237hnkAaxGjXu4JmYpyeGRalUNzrtqDzPHjvey2L22WN5tzrX0BJx2cYLWQj5sO2RZV0jr14C10iufHnqP08K9svPep1HyR0OevZf4SW5I23Em5FXfVd8YPjBATOsepph1ZmqZBIacIqaKEToDLABf3QyiwNq0MrspoCD8E7dCJeXpZF5odXZilxvzq0MqvPC7rwVPE/6KN9zxF9EMZmuNslgbNYb+tOl9HLCDpaAKf7N2zd+dba+4yWQ996Z0j4xILO81C877WcZUYd7HyZ+H0zyovRRBrEeKIOBF3+bTftJ4dGeqXGkQSjdOuvb/9NCzp6t3zaJMSdRCB8JEOGyn1x7P/0lQ11gzuahB0jDWKodEUJLQscbpY2R9+5uumvS9BZdNZ7botjd1sNcb6o31batu/e9ou00FHLPGIfz8pqKGqVE+ePHoK69hdGi+1w91r2QeHalx2Xost5QO1ns+pp9iuyVPYrsjFNWJldz4Fpax38AAn6ia25YvsVWVhrQMyQoEtg2loHWqiFXmRuvzJLqfGrFVnNDjty+/Q7dPTO8YxJWBBpUMfWnfUw17vnAqXrCVAQJr2ooKNBbOF7uAepRk73yYPOPG4NqEuzfbdquxsqWkFO81v8nDOPSYaMh//7zje6Jr/jp0RR134Mib/depgrEvMOLTfUPWv7uZvcYWJQgLNpxCkn00gGfYxPquWnzheJWr1I+B0mB3OKWPKRhCB0Et+0oCNRdlscc5BIlJHoOM+LSlFIb/5Lp1iaXZ/1CZvIg9TLDbdjQzFiXg3YwH6rgo58Ino/b6PlEJdLhLZS24/RpO0DpEHMJ/p/+9zeLyLo7ENZK9ADLXG+jCbUe0Ef75fotijW0XVBNPP4hACe5RAX5F8dFnpCaUdG+2amnc4bkAv9aBztZTaQoNutEKrsVmRhmrBSCIJOABMXdLvlz1kdXC5sCgBBJ6BlYOBuWWRut0KoxP3q4Aphnxf0hgbsA8+lcf6kQYwO3bVvWtAR5CzfcqMUes4OnmOBDZ9RaMNj5NufmhKSSSTqdl95XBd5lzid8y2zyfYutRG6F9vwnQpt+I6FNmkO+ZQ4a+JWs4BZPAy9PiDqVqYaO910nhflmhtUPh4JP254NPI+3kownT7Gl0fUg0AxYj4O3pEScENy48/4OfriNy3o6LpIeMmGjCu6AoTqfGJ8ALe+4Na/9ZUv3ipjPfVT57u656oF/ae3K+jcU3lf2o/0yiayFSqf1VDXa4zZYV7Jh0W2yP5Jh7JtXBdFO6I178mGzOukTh4GuyvokoTarxwmBmUQ+SCyu+PMkETuqbwJ2jMBRKKGD9JO5805NTU4W4+oqzyXxbtA17s+L9STnsmqpx1cLlQdXJ6F4cFuBQg6ES4k6Me35IgPLhdqWB1cBoJOxAqluVOKzA8uFypxv7JdLmx22Na3W+hYA/aB16qeE3Rd1mgqmcv86BNEg5oOf+cja6y+QzhaXjcffB/ddL1WxJuTBjHQALh2LVCyEfPuGZMwO0FExYf473VjLqPghyPf+gmIbu6HRnnJBcyCLrve34ags49kTyENYqAu6nZ1RMJ46FtvbkVivV5BTz2Wt95qiEuPCzpqnXssj3Ml6mlA9bId4X4tgZZJJfrwjMC34N+eq+PW2I3w5JINmUpdDmi/O4KOxnVEmvNsqcZOv3TMg/HYcUYoGwm+rp/g+xXcugknJgeeI3ogsf3C43yGS/FY/LcQd4MAEnTbZUKV7TIhZrs8C0MxCDoxOFzQ1aye84IWOjEutaDbLhcqW3llYTbLhc0n+oGg+29i+xN1Lb+NFrouaiTor3NhGSm7esjBrzyJWudPj3zvlyTyLul0VDwqXzyV/xPF2Om67g2easR84L2GtU23Drr7b0PQM1wL9Qv6SE9uQUSFXkFPPy3uFYIu8pUNtf7MrUyXM9pHqx/GkNItu+oREflLvnKYHhJG1A3fHUEXBhb9x2FyYI7umBK0f/BLj4KU4zmjde2ruy9wLZ5lNdQFff633cMVGrDnuSLeWvf3sN8JASToNssyVTbLhBgebJdlQpc7AbO8zBuD6RtzxDgndbw0s8kHutwJaBkYuFKKzG2WZSpxXrRlmc0ntvT9Frr/5v4r6JH7uD8Rtc7R6mqBW5PMCA2tk4iWZqWP8U/o2OpiNDFMwrzQ/GudU9rtvg1Bz/YtnUI1Im6ho1arwLcTQWf0CkF/x3c9ey+RrdDAPqZJqLOY1b1Pwnquevl56Cn0nOnWQwne3xsxfvdcGnsErWHQzrgEO2hhGed5kZ66vUzIf+jj/FPR6HmC0yCJiAASdNrSTBVtqRDDgw0IOhEqA1zQrbVY0ZaAoBPCMmgVdOslmUrcr6yXZjYfA0HX4HrRQXGaE7U2XmcLHS26gga4oZHIuq2lgyM8q7M9uv+hjuBtyWjQme432lsOf+dzLs+n8m9aVeiw+TYEPTdINsXqU/Wo8HatQiQiakFnFuhvofcCQZfL73xEH+ufqtsyRnazHuaqYNkJuz197mVXikP+4rYkZj+JoMveepjLpTiLzIkdjKsnIXQfZybFkNFhEKbNF+4V4tBKvV32erIbuMlI0K2XZqislgqx1pCJ0ZZCC53II5CgH90oElstyWxjJcSskKDbwyh3Il6ohW61JFNptbSVl+XSzGY6CLoGVW8T9AZRwyd2X3ln6oo5GrR0YoJ/nEjU9apyeOViqfxpJMMzHaYwWQ91kQs9ijod7f42BL0wTDbFaqgr4Tt0G9RC7+WCXsyqGWb9uVspga0w+li/vHqB/kF9uI3w+GUFHU3/Ozk52J9gEGTL4W+8c+tzrn+KX6OrWORbOsp6mNsF3fpYDXb6+axV5squzofjbQSQoFsuyVBZLsnE8GC1VABd7gQeggs6zqk1zgBBJ2CFkpxJReaWizOVz3llNNM3nuvT09bQoLj+2uWeF1D+peWnTuW6N1XUFeqyMPoEWtJTj6k7JIsj5cNJgxiVunlRjZ3lyfTcHhd01EJH0+x0y6dpoffyLnffDUnjKcZOHVq0SFy9V8Z5ao8o72AcnYSXFXRpbI3hoW+8inUZojKcnh7q/SL+UpFWP8p+pFcHQUfv0WOpAqpOkWFXHwEBq55GWZyhoi7JxNRhMRJ2QT0nqBa+h64DDQn64Q0iMXVxJqYOamYZTd7QQtch1bqLBJ26OFOJ86IsyWg+DIKuYdXbWuiRB9JnUow6DmZDy5yG7Eh2RB+CQe9lnwfxn9C8/Of7z49Jki98azGI0WF5VaqxkzzKgtfjgp7tWTqFrOcd+qERntyCXi7oodtS95MNmb91FFPmoxgL/lH0KkbjaF1svKygi6Mqv7U0cq4mKMNDt8WxhyUciZa/6PcV5D8VgroJR7736TgwzpDxMGxnKgh6FzbUHBbE1dPIizNUlMWZmCYsEdQngaBrGOEbuKBTFmc8Z7Uoo8nbBrrccUbasTNJbE5ZlKnEeZEXg6Br8+ltgh5PFVBRi0j3Bo1arUdH+5ahBXUYMyL88XBmRog/6nLF97XjMybhLNIgxn3dvNSCvrfnBZ13Klf/KPdR3tyCxN49KM57FesAyZDxOwHfG2F7eKbaftbV9ssKOtdR/C1pEINA0BlP7b/xLtL2l858BfmN48zwRKuhLkRT3x6GbE8GQe/KiPhxJOikRQIVeVEGpgkg6DiedjESdPt1IrGG02LETNDkDoLejhO+wyCJzckLM5U4L9IiAbTQcTgGBga9TdDDdqVZkQ07CjoSDSTqaDGdbgeCddJRPkjQWRbCHm+hR5PSTEiDznToskb1pI/249YL9M9DT+8Fg+Jc5kUSCrrVUJe6tNN5P2q5WZebLyvoLNtMPYL++vyFjFro+7gg6F1ase0Hgrg6msVCgYq0KAPDAxkEnRAfEnS7dSIxaaFAw4q0EAl6KSz9SkAMCTppYaYS9yuLRYLmQ9DlriHV2wQ9eGuSXkHXbQm+7H5veIeOuqP91rP3kwwZHRZUQYLOmBXGqa/QP6isNwi6w6SgA6RBHVvo1kPda7P8JWM0TtaNjZcV9KgDXL2C/rL+0eE8I6ffYyg8SjeqAT9BBNLj6mgHFgpUFgszMDyQFkGXO5F3IEG3WScSWywUaFgdWACCTsQKpTmSxObmCwRKnNeBhYJmOxB0Da7eJuiBb0HQaZ+5yIV+0h5toaO50c4LojyIFlNBn/t0No1kolXYNIbS2egNgn58rD+xoH/mXpvrX/F2BH3Pmxd0yyEu1yIseDN0TAC7+gggQTdfIFAdWCjANAEEnRAXLujmC56zMgdBJ2SFEnFBx/3KfCG/2W5DNoxybyPW2wQ9eFeK3hY6xZj5kGrsdJ5szJS+Sjjyne/Zopiq/+h1GgMDgzc9bY3lIv4TfZwfB7XGdVuEFEPmA5817D2dla83CLreFvpnrm+thc6i6u9yJxsxf7P81KnqVXwFnWvzuVuM0Kv4H53ZA45pEUCCvn+BQLV/gQDDg/lCPgyK02KEb+KCjnNSx/P5TW42hdDljkPSih3Nxeb75wuU6AEIsTJbwG8+CIKuIdTbBD3SLN2S8B26EfOp98r4s+gGzqLyh+Mhcj9/eOT+FM0+nt5pbMHT+xUzHMybFvSCaNkPVkNdOk6RQkumDnG5x7LJ2oyXhSjuDYLOnBVO/A59iKsi/XTBOKJy60t72S735CM5errcGU1nTELDYqj8b3BfQL4S9KK+0uprf9dXbkgnIIAE3Wx+uspsPrrhCjCz+XzMDASdgJSBQV7qjcG0n7LEakaIUysvEHRCWgYGJ83zzM3m85X7F/AxtX/N5zfbgKBraPU+QectJxt3/Cwo6oYO3JB0/EWmQmkq+RIbb1LQUR3CdqXtpBgR1ZOJoQ+CdDVPvjcIutviaEJBp37q9HM0OX3Ni2B/WUHP8Zd8SzFkEoxyZz50No2ye5EywG9fEwFuXB1t3/x01b75fAwPIOjEcJGgW/2UJcY5qeN5/CYnaKETAkOCvm8eX/mcV3qroLPkHxGe8AYTFTzFx6dmhEaTBnX8djj6kIXApXBJdy7f5cIyfqVv7HvoROVDAvW6Ps6SdiLnawrqJtX9SIYho4kxJ8K3Pwh6RUTFh6enhaQQdbeTDRktxycE8hW5ik57EToTdL81rLlEdiJKY1H5f7f9wj2BNIjRrusf+ejpmWFRCsW9j4nOQ2lBW5IIBR2tGRBL5Z9Ey7LqO1c3/WUFHS0GY/u5m5zAX57SxwaEy+Xy93SvBftvmAA3po62d366au88PoaHfQvS61kwD70DeVzQ985Lb2U1X80MBL0DqdaEE+Z55nvn8ZV7Wzlhe+elN1uvy44Q9VdBH+J6N8NJ3G1BRwu5UI2cGnRviBQjp18C1iXu1oO1XfLrFPQqnuJzy6GuhF/vOjYmoKA2q9Go3cXf0M6bbKGzrYVzCD8m0voQ88jnp7OnuqqWXkE3Zt71WBLTbfuz7Hj/svnSvcO7/O4IehxFsJFkxCSYt81s9lwaG/Y2VooThco+oY/1FRKsJ99iN8JDXBh7YWhXLOH4ayaABH2Pabpqzzw+hoe9akGXw0pxOqzVgr46S7zHNF3DardpepMTDd6h66BS7yJB32Oartwzr5XX7nnpzdS+LugS7I/+mxJPUgwZj3WF2Gqwy92zNsKNRCx006S5in8Fb07xJxsyVbr59JSgK3iK949P8GcTtV7RxzbSTuab6NbjTey/KUEvZ9UanZocnET0rXZkA9pnblc5dNHMruokcClaZz3M5Y6u3ciGzCe+q+LcMAX2fld5yFny99gHs3ZZD3O5opuPRtCL9LfQU4/nf2M52IWouxujj/Evrcm5PKyrMuDHPVfEoQ/pdPBD+6+9aovjzn+P/043Rmu5uyyMdif6mI/lp043zlp1739BN1/YfwUCnMga2m7TdNVu03RME+ahFjoIui7WvNSLg6mrs8S7TNMxFBCvXSDoupg0+yfM82x3mfJ+x/1qlymvmbo2s0+30FHlvFayVpANnW7q3ojJxk6/e62It9UA0LNRnHjhH4Fbk32thrgQLd2JUQwZv3osi9ur5/R2yaiF7jw/kq776UlUtkPfekuvVt3+vN0Jneygtbed50aYE81vRl25XsvivSoqbn3YSRav5ZBa0Ed6dei5QA8a9NE+qTckN/75ohfieRR97LYw+gTV2OlBB7upF85hPGXMDY/55covnX4JDl0XLV1rNdS1w7K2pEHM5tMmYVGCiIpOGV0ovvaPGHL6XruvPNFa8i265UGCfmpKcBR6TaSvnnK+/O/2Iz2Euueifepgl6sRezkL9Z2rnY6+C3/4O28xQSsbsx3uUZsXLNUr6CifwC3stWTC8QiMp8xZ4eyGkob/al8Ptt8wgRj/MtouU54KF6mdSKTmpdeHu5RCC12HfWq4fLDFSoF451wepuZkmo7iJgdSLoxy12GFPu94gpQTv9OU9wz5FuK105TXTFmVGcHqgS73oqiij09MCSR8h2451Pl6wjFBt96ho2oG7GDPIRsxrxLcTJ/Sx/ny2K65g3RwGCDhlWRe/Gusbdoi+kT/WIqxU4dlO5/nx3h8enYwozvvrNFvzswKJhR0my/dy3Oii77QLUtn+3H2/DEUYybBmtpMzPozN0UUjbv4Rd7Povnc/mtYf/XZEP237tQHlU3gVzD94FfuhIJ+aJRXqoRT221BZ7Gwd1MZWWPOzAoOoBg7/fycMbPdZ1OthrnUJDtnd0sEWXTuf2mfuWYQibH15y7VKY5Z04kYo/nvqCxOCyLDLIc439JXFpIh4+n/xvjEZvpn/pUoH5SGHr7OmIY4EHyiFkMfRznyvU8sKqfe8zHsnfBDiVPpY31z0Nf0iMpiNcSllmXP/UFfHiidRecPt/3SXUZ0vuUQ5+uBOxK3dNfu6nqxsHeDqKy/R23koYeZbq9H31kZB9SxlMhq2q65PNWOuekYHnaZ8q6dDaqdPaBAdKOymakXB1usFIp3zOWpWe1sZdZ0xgq63HXx3b37cJCzbaFwx1xeSxsnbMfcHm6hTw0hFHQ0KI7HzOu2oHMdc6ajLmiimxgaZey2OOa0wFP8lYBZ8WGEteDDRGvBv+OtBMtdF0aHW33m0kAyZDQTnYunoZYoc04E91LV7U7nayPm6GbpvJC4hU791OlWrAVvB/YCnz1l0VnvOUwJikOtTbw8eIzKdfR7XwnnVM5C1D2va3PtfTT4LI6S9rXH8rgDdiO9+HZfunNY1sJJ3bm5F8RXTrfT00I/MsYn/YKoYegNyY0/6wvoIzIib/lHLDvhSL8NCWT7kV5ioh4MvF6Wnzo9CN6R8j8RXfQH7Tro25bESP5JHxeQQtSqRWJ6fGpAGo8hnoHKIPGX/DnKgvdxnE3mRJ+fzp60G+kpJRkyO3xvHi9La8xoOfilR2GspaDTz49G7hdMphCMwVDnYeT0O2NOpH+Od8mnGIZpD5B7R8K6+Ndwc+4y9IlTfa8fUB5UY+crobuSp+njgNJFoQ0fOM+Pdibqskf+cvBLz8I4q8yV8i4e4tHx5OM53wZsSbQ89J230OYztyT/TewXWiCns3IOmGOcmDrajrk81fY5PAwPu0zTVdkpV+y68883YEAZGBigeegWK7PEak5zedh2FObwmhjwDr2DGzx8iA1yti0Rbp/La2njhFg1U/pBl7vISfLPI6P9uPpuhhRjp1/tR/rkn5wcHEr/0TfUfpRnDmqtoJt9+xt3+1bi82OMlsPfeRcKvYq/7ABWJwH9j3qvPEvYQkf5HRrpVeu9ikUO3ZkyP2Jf2jw8hGxPJlytDeUXT8tcRR3sTNQDoV7T3e4rj0qfVQnHWLaZizJ9xfPK0xTzypIvzMsNKJvHogrnuy+N2Xp6aki4zXD3Kqoh8z66sZMHMZ8wZodHIqHXqUKHXX3v0FGL2Ga421XvFWdjvFfFBeHBZ21CkN86tjp4r4wLOjM7LOjU5OBYNAWNYsR8oL5+h5H7beyNnZROc6N8q1IudfnwpF1Q14XRdPIg5qPnNmtnyybb4e7VDhOCYxwmBQYdHe2Taj3EVUE26qxXpt35mOWnzreSDmWt7+weXJNf8xeHiUGh+vyKYuz028kpwSmRB7jb+Qzx/OSjufP8NySucZwRGtr6QNpxxodOfVTuy+O7nH7GtsueYjPcHX0qt8PrA9T6tx3ufsl1YcypCHPOQnH0+ef+ElI+76xt1gLfVQk70OuOg195ytH4EfSgRDJkNp+cGpKYH5z/F23usN0FASTo2+fwVNvm8DA87JjLe5LHu+rUmTN1kW2/PJyVfHnygZXCapwTirfO4TY7UMQRDQ0PPumXlX7JSuGCvm0OtwXnhVihLve+PMod4cAw7F33RdF7yIaM2zo3QE03rvqmpP6YCbOZuCXHxCyHON+3Ge5+l0hwrAY7/Ry6m2OJSbA/dmYC9D8auiuVQvSVtLaytZCNmPepnzo1Pg/OVw9+7ZmWESw1JMq7Mq3yb47Tgj3IBF/zas2T0UIxYv5m/ZnrNftRXo3HfvRvpI/2a7Qf6dVoNcSlkWzEvEckMmiKE/qgB9E1tdM6EXTEF4kG6j3QG1o/INOxh0HXVhRjJ+Wp6aF+GWfyCTlol0l3O8aCN4OK6qrvQQG9lx/EVH/MRt+DH9mIqbL50v0+2YhQCJvcFsWyuphC9w6LJpxPGexc30k5mqmDne8e/MKt0XqYSyPV2Pmm7pK3bQLabuocyg+lH/7Wq6CrB0v0kOa+JO40xZj5q95yGDF/sxrqcu3Id76NiySaJQAAHHNJREFUdOQvP/o12n/jrfYXqpETeujr0CNkPcTlMssqc6oue9jvhEBKZA1t6xyuautsHtYauKjl+SQHBF1DTaHA3k8IrV1+eFdu+ra53Kats7mYOiBBn81t2b2I38CwLT7JCpLDqkZt1JCgM2xLhFvncFu0fKuZ1A8EHVWR61AwxG6Ep95Wut4bW9uXy2ifudYHb0uxZB/KtqF8Stgabjn8vW8Z71QuYUta45wGBgZ8F/F4689cCOYDt2/1aZfJepjrjZRj5/TOmc50Fo8+Oto3l+hhQzufF9mmGDEqnRZEdVmfLgRd89D0ItfW+W0L+u47c06kd5aL+KWm4l0QXvjHGZPQOL1i3YnQo7JQjZ3vu8yLCBAwC0mHRnlWoTnwOmXErIe5/sy2F23TtrXuNhJTZ9MIB4phJ2LaSVnQQ4fd157FZ0zC8lAvim4Z0IOb26KY/brX1d3nOIiN/veDH5q1QTjQUzffbu7fc18Us1X3WrDfCQEk6Ftmc1VbZnMxPGybA4KOI8Mw7L0Yv/P79y3LUGyZxX2KMyKIf7VcL3KN9qnscpQsnnd/jlsFvVC4ZTa3BWe1eTa32aKfCDpqGfutT5xvNdhJRnQz1nfDIhkyVIe+9c5Iouf8hN7Z5qfU/OX0jNDj5EHtVy5DraOjP/gUJ9FFXc7lRVOgzswOI5EHMa7pu65uOnWws5LrkL9Pnw+i+iXSc2Yd/d63kKi1rZtfZ/uoRWg1xKXGaW6EDWsNq8vFRt6woD+0G+FZHLg1eQuabaCv/t1JzwspX3zwC4+6zure8RjjMe1z95KwXamHpDzFv9CgQa9lrBXos7K6v7Ua4nI34WDmqq7Kkh9ZMcJhSnA6WtFPN49O9wcxHx0e5Slg0TJ+4HuLh9t/5Zmo23pHre7uimroNu5/D3/nG6C/Z0f/A2b7cjKaqINdGp1MIzxSHfMGd1V/OK5FAAn65tlc1eZZXAwPW0HQ1YRQ1yo3tn6b2fKMyzibLmKl/e5zLqKkhgHf/a4WdJtC4ebZaS3PmaU1m/egoKPVt4gGe6FBcUK34sVa/xbd2kQjjT2Wxi6ifeaGRF3f+/EW9TEjJyV69xy6LYVRzKoYpv06Cw2aOjExyIFi7HS77eGgxXKI852wPRyb7sxpRoX1sOC9f2paMMXyU+eGtptyhxZf602T0YJGRlONnW6n0kW7uqjoO+LIqsnMOeEhVkOdGzqpI0GrWf0e9JeDX3pInedF+nBO5M1sEDV80MX11IeLWPKp9iO9OutGJrheR7FQdyW3zq9WWg9xURwfF5gbsZt7ojSxepQ2/+6Uieg3KA+BU+FG+1E+Ja0i1rGVjTNHYms9zLXRbVFMQLZXyTfaMwXUI9ZNIlZaDnauavNPZLsnrgujWVelV7v1OgBNL2PMDvGnGDFuoXq3F0hdNowmNKaDaRrqLXAvGIXXzX9t0uf2X3uy0RRFvNz00X6FpayaEfhvuopzPaT/8lgW70Ub5nqVqBtdf7kYLWQjxu+04W4XGDMi/FnWmYtEoaJu+UtXZRpQx5Ggb5qVpto0i4vhYctsLnS5GxgYVEtvDLHblZu50STtGc6mq3jLnLQ7AczKbq3y1Z8dDQm6o02hcNOstBac2cZZPSfoqBXru/qsFX2cn+joD745R7/zzUHxsbGBOcw5EQnaN7YXtUv66byZTNNIH/uRnucsBzvnWH7q1BoGO+ccHOGWdXJykFvknvQ9aO1rNHWJKP/84Jq/RJun7zk+MTDR5gt3ocfSONqLjjXgeSjeD9yVONdlQYSTw8RAIV5P+pjWejpMCMxxmBbCOT09mO61nGUW0o0PpaCyykV3PuLQc0wZcyN87b/xzqMOdr5MNWI+QF8mIw1iPCAZMh6gwWdohD91iEvF4e+8cxmzwlOizdNJqOVHVN/O0jIdM//quSzO4/T0kHMnpwTnoHIfmxCYg6ZYqeuE7PeDb87hUSh459iP9M6x/8pTE5Btj40PzDk5JTjBewXrUAyJvyuJLvqhi/fRnRVJ7zEkzOLQym99V589cuR7n/QO9v/SM8dhUlB68LbUk1yHnOkNMr0P+++EW6TNOTk52N/uKw/Ryekh/tk+pd0WUlRANKoerVNP/9Ev0WqoSx3V2Ok+xZChtpHaPoOdb6MV3Bizw92QYBLNl+efFg/3Xn3W9+h3vufQFEGuY8EyvZXXc+Ce4t7H6AHZfXFM4NHvfQqsBrtcpRpr+cugNn8xdnpgOcT54uGRPvmOM0ISQ7amWmcwSn7o7oOfnssP7GQk6BtN0lQbTdIwPGwGQUdO8Q4ntn7tjgXpP+NcuhXPTHtqvelcZE3+3QE9OlMt6LRC4UaTtBac2waTtGazHmqhI4MqFIr3i3gVxkXsCuMKtsK4gqcwrhApjBXSm52u3d2dOwSaGiRm1Rqx6SLjqF084ygLnjHvjMiY799xTnpn+dWk1PyFTzCPvbNziI41lNz5r7p+bfVUoHoWXTN+8AqDN1Ed88Llg+MpGVNiyYKdfhvYO5nzw3b6rWPvjN6fvpNFE66NsRJ8hdhevHhf7xxqovLqpqF1wK9VXDNGAZVbIbpmXIHbDtmNrTAuQiGqQh1EURXGosDWbXQM/f6O/M5b/WYAmh+vtr8FT+0DaBuVqVbU/YVwRCLRH8Th5UY8D16n0wJ1eWnvIx+KteCNjrcU7EC28VzOUtsnwTZriYBZ3OUKcnI59h76H0nzyXul14douqSUXT0k0S57RjQ5faf3OtZOtyXRO73XsHZG7E3bmWifvSPBWjAB+VRNzcC+X2rb75W2EyNraBtMOKoNJmmYOsxMQy31J6IBPigOLUgR6XXecaNJ2pMNM9vYIEZoGw8E++tnpD3bsZDH4bE6/8DDKxmtD5z88C42yJFWKNxgwmnB+a034TTvWZ7RI6Pc+wAyKCIQAAJA4NUIIEFfP5OjWj8zDcPDhllpIOgs7F3vU7Iz62ekPcG5PI85GlbrZ+LbrfG6GWnPtszjcUI8pK/c6ns1y/bs2WpBtyoUrp/JacG5rZsJgt6zVoGrAwEg0K8JJIbX0NbN5KjWzuBgeFhvkvZElDaw56GjFnq4+/nT62ZyHuNcuhk/27oAWuhI0E9ZFQrXzuS0aLhNB0Hv1zcTqBwQAAI9SwAJ+toZHNVPMzgYHtaBoKuNEucnX7ZxDvc2zqU78Zrpqc8o64TJtbXdf2/Wsx7wZq6OBN3BqlD404zUFg236anQ5f5mcEOuQAAIAAEDg4TwGtrq6amqNdM5GB7Wzkh7kjXAW+jINyS5dweZrRakr56W+gxn0xqnali1T1cz/J1pX3JkoPsWLuhrpqe2aBhNS23eDe/QB7prQP2BABB4UwRwQV89nYOpw7RU1FIHQUdfEmJh73qclFqtn5P2izaf1dNSMXVQM2vbbk1r3r0iQ5DDbexyecs3Zc/eki8u6Kunp7ZoWCFBXwaD4nqLjaAcQAAI9DMCSNBXTUtVrZqWiuFhNQi6xsqKinvGx6gFAWtNOHdWTUtpwRnpxiunpj7dMi9N6HZcNk5z8gDeQIJ+3KpQuGpaqobZyqkpzTuX8WGU+wD2C6g6EAACb5BAQng1beW0FNXKqakYHlZNRy30y/BxljbuqOv9pG2hxaZ5PNmKqSmqFVNTmlZM5bSFlKaV01J/MVsr5Hs4wDfkcVdVCzq1ULhyWkoL7lcrp6Q071gCgo4zghgIAAEg8FoJsMKracunpqiWT03Blk9NxVC8cnrqEyEIejvO/v6SP8YH1Uyx3ZNrv20Zz3frQp7vtqV8X9Imofcp2+K9+enX0apO77Q7aQDvIEGnUwuFy6emtLT6Vgq2HAR9AHsEVB0IAIE3TgAJ+rIpKaplU1IwPKyYBoKuDzxa3z00VPRBKL01oC+xvY51ofVdr6+m44K+bEpKC+5XyyYnN2+DFnpfNSmUGwgAgd5OAAn60inJqqVTUjA8LANB7+1m6/XlaxV0sXDplOSWpZORbyVjSycnN28BQe/1toMCAgEg0EcJsEKraUsmJ6uWTE7G8LB0asoTIQfeofdRk/aKYuOCvmRycgvuV0smJTdvXJwOg+J6hYWgEEAACPQ7AkjQF09OVi2elIwtnpyMoXgJCHq/s/PbrhAS9KNUsXDx5OQWtW8h/5qUBIL+tg0B1wMCQGDgEIgLraYtmpykWjQpGcPD4ikpTzKghT5wnOAN1FQt6OQC4aJJSS24Xy2aCIL+BlBDlkAACACBVgJI0BdOSlItnJiE4WHR5GQQdHCQVyLw8O7DQYfIBcKFk5JacL9aMCGpecN8LnS5vxJZOBkIAAEgoIcAEvQFk5JU8ycmYXhYCIKuhxYkd5eAWtAtCoQLJia14H41f0IiCHp3AcLvgAAQAAIvSgAJ+vwJSar5E5KweW1hwaSkJl5Kg5tIJPoDi8V6tzVg76IpW20B5lu/KOh++Hs0XU/LJ95FS+Uin7l3T/Xp3buPTOwp4qL5SNA1vpXYvA5a6P3QE6BKQAAI9AoCMaHVNNMJiSrTCYmY6YQkrDVOfLZ5WXrxvvVCJ+rOHEd7iwLHEweLHV1PShyDPCodowLkFqms2qmlpbdG+ftL/tw2FxvNx/5Dr6gUFOK1EsAw7P8wTD3f/v38/Lt/USh+GZOfeW0iK7p2c1Sw/LSPc7njGXqpI9260NGWlB9EM8stNt+SXbNqNudhmz+1+tX4xOa187kRLJb8o9daQMgMCAABIAAEDAwiA6topuMTVXPHJ2I64dnc8YlPdIPphMQnCyYl/b5oWnLDyrmc81tXChIPbDvnfdym0NvXufxIfET1QmG6YhKfL/97Y2Pjn4Bx3yMgkWB/rKm5+5eU2BpDfvLFOcE+VRauJ8u8aGb5PmYbhfwNi3k1S2ek1C+ckvxg3sSkJ3MnaPnJOHazjh9hprhvjUOCzgFB73suASUGAkCgLxDwdyumzRnPVs0Zl4jNGd8WtLe10/B0FLeF2eMSn84Zn9g0Zzy7ae74RNX8yYnXVs9LVexcwxXYkUWep46e28w8UTwsLe3K3/oCj4FaRpHozkeeZ6SGZ07kLD1IEpwy3yyI2riUW7BkRvIV0wmJyrnIxuPYTbPHsZ+p/QT3BeQf+DYea6fh/qNOYzevmpscwfIWQQt9oDoa1BsIAIE3RyAyuIo2exxbNXscG+sYEruZpntuIjZrHPvZ7PGJT0wnJt5ZPjtVsmk5j7V/a7aNu6NsQ2ba5UUSyY3BqCv3zdUMcu6MgEJx818JMbVfhftVr6WZ5ZhvW8UPXWWamrNgauK1OePZj2aPYzfPGsduafUJ3A/wGNkb3+4q1vrtWCTo0ELvzC5wDAgAASDw0gSiguVWs8YnPJw1jo1E+I0Ek3EJLSZj2U9njWP/Pm9S0s8r53Bu7F6fmW1rkW8fGVS9S5h+6btbt7APX7oScGKXBNBgNYnkxlfxkXXrTx4uOX5gmzBt9fy0yoVTku7MGp/4y6yxCc0mYxNa3pgPjE1oMhmX8HDlPE6IQHALbN2lxeAHQAAIAIEXJODvVjGBsivnHGXPuSryrnNVZluyqravzajauIxXtWYBt2qZSXLVvMlJVSZj2Rdm/Mi+ZzKW/WjG2ITHM39kP505lo29fEhoMRnHfjhnYuKvy+dwFLs3ZyV5MsuPZGdenff779h/X7Aa8HM9BC7V3B0R6lu12fZATvjaxbzKeVOS7s8ax340c2xCy8yxCa9kv5nID8aefTzzx4TfZv7IrpszMbFq4dTkqpVzUqvWLeZVbV3Fr9qzPqtq/1ZR7u6NWR671glPrp7PmQkfs9FjLEgGAkAACLwigXeUSuyfjx9jI1rD4xFKZWu4e/fxCHW4/nhEff39UdnpjStjQmrtTh4uOXKQlBdhtkVYuGYBt2TxjJRa08lJv8wYl/BwxtiEZzN+TGiZMTahZcaPCdiMsey2gMQDD+3T1L/7kf1s5li2ynRy0u1tawSFjnSJ29mo2tnFxdf+AQLQfQujAW1FOY1feLrINlib54ctnc2pnDUh8ZcZPyY8bW8LNobbZ+aPyB6ttpmh3mZjM9W2Q/ZTC3+zyXj2b3OnJF1eODOl5KeF3OK9W7OSbA7kH3dzlNknxip2lJTc+eH69TZ/uft4hBKFNj/69Vfs73Q6HY2Uh+mO3Tcl/BIIAAEg8HYIoPffjx49GvLgwaOhRUW3v0tLuLjDk1F+0JaUd3bL6vSsJbNTcuZMYl+aMY59b/qYsw+njzn7bPqPCS3Tf0zAuhXGJjwxnZx4bcfazKSjtmLz2IiasWjgFohCR/ui7vRQV9knnm7l82zIub6rF3ArTMaz708bk9DcLdZtNpk2JuHp9B8TfjUZz743b2rS3TULuRW7Nwiz7C0LAv1cKsiBPhUTK4pvDbt588FQDMP+3LEkkAIEgAAQAAL9hsDdu3f/UiO9ahgbUvWpn2vlpDPHJFt3rss8vGoeN8l0SmLF9LHs36aOSXg6dUzCs2ljErBpPyZgHWKtNPTbGWMTlEtnpdTu35Yd5UgvXZfJuzz64sX7f9UHDT1s3L94/69JSbJPQkNlnyQlNXxy7969j/X9vjek37iB/VkkavgkSV1e2ScKReflRXXM5Sn+FRJQPcdyf+6R9cu4mbMnJV2ZNibhcTuenTCeOuZsy9QxZx/PGJd4e8HM1Op1S/hxZtsyKaeO5W/lJl1cL+A0fHX36kNDDMPe6w2MoAxAAAgAASDQCwhwOLX/DPeVjz9+qNjebEt29NLZnKwZ4xLuTB19tmnKGFbL1P9v7/6DoqzzAI7/dVfddDPezVwz3XhXc3OT3cGyu6ywsIuAGYl5DNbaAa6QRjaWonAozuWP8jJN07y6OpjMwaTkefZZdgFb3JVFjl9iiTkUiz8AV4OMFM+TykQPn5sHeGRLQW2mlrz3H5/5fp/v8zx+P9/XszPfXebr9wm3y4MhDZWBx0NteulinNHxecp016FlOfVvFW09ZGlrPjNe2a1MGaLy6/2Dmk9/8+qGg0uynvjXjtSkCsHysEuYNcMt5Dxdu/3N1z9O9+3t/OUY4LiSgt9/dpxTbJu9bHF9QbrFPZBvSlKF8NTsqqJ1z+9f2Fhz/A9NTU0/UW/o7JTvKLMdnrBxTdP8J2d7yxMnlR6fZLCfjwmX+q9tqHoOlma98mVK6k0wl36SmryrPuvJ6o2vvNg0q2hri7apcuQvSWr/lAgggAACCAwIKNvIKr+udzn99+a/9pF1SVZdgSXRtWey0d5p0ktfm/TSf83hkmzWS/KVUqmrMXyu70Gz47OMmburXly1d7HHc+R+j+tYwtxUT2l8pP2s8u8EhlkvXZpicnQtzNzzpq3o8ISx8Djq6k784rlljesT48o+jQm3XwzM16SXLsVGSGdTklw1Bf/4YO7JY2fvsRcfNS5dVLcueerOD2Mn2s8MWI3kNOBlH3Az6Qcm+y8STM6jsyweZ97iukWOHe2Ju3d/8uu2trbbxoIFOSCAAAII/MgF/H7/7c5C/7jCLa0JK5c2rki3eIQpZoffrLefj9YNTMqySS+NGNF6qd9skP49Lc55ICmh/OjQpDji9Sa97euUGRV2h9BxXzDpDlb7xz3zRNVGs8H+n9HGp0zGD8U6T6Y/5ml4wFTSatJLX5n0tsvXuUdWXGIM0pfT4p1t89IrnauffT9LeOdIhPJfxliHEMwnT98IIIDA/4GAMtH4fKfuLBHbzetX71+elryrOD7K3hqlE3ujdLb+KJ0kD4ZtqFSPlTKwTa2rZeB5mxwdLvXlLqgTj7eevjsYrMqCsjXP7XshxiCdGx6TOpbAnNU2tVTPqeU3xxWllS5G62w9D8U6mudleEs3rT+QvcdzwqC8NIVJPBhPmj4RQAABBAYElIVf299qDf3LM7XzkhPfk8wGe5dRa7tk1NlkJZRJ/Oq6dI22q6+PN5acLtp2yBIM6vcc7aEzprk+VsegjiOwDKwPjnFw8lbvUcdt1ImXI3Xihbgo+xHrTHf+8py6R3aVHZvgr/bfHoyx0ScCCCCAAAKjCtTWfvar119pTs2c7bVNjnaeMGrFryK14uVIrU3+biH05eU0vBSMX64Fr7WkTTKWnP5ueavjFfujdLaeqXGlDcrCNqmoLb65mR3YRv0QcRIBBBBAYOwIdHd/cde7bx+evGRR/dpHp1fsj4ksOR2htfVHaEU5QmsbCrWulkq7Wh8qw4S+NItnQzAm9LzsemuUXuwZzknNOzBPtU3NWz0nXogzlnSlPeauXP1sY5bL0XGfusp/7DwlMkEAAQQQQOAGBWRZvsPt7vz95g0HF0ybUtY+MUyUby6EPkuyKygTetb8amtkmNhzc/mKsskgnct+unZ7wasfJde6j9/N++dv8MPCZQgggAACY1+gvbn7rowUj8ugEfsNYaJ8JTSibFBCbbvqWOizplQGZUJfnldvNerEnm/kp+QZmK+ad0D58ANlh1paeiLG/lMhQwQQQAABBG5SQD4p/yw3u2arIUy8FK4R5eEQ5HCNEmrbVccX1r3QtDYYf3LfXtiaOinSfmo4t8Ac1fpVZf/j1sqd1Sx2u8lPCJcjgAACCPxoBIq2HbDGGu1d+lBB1oeK8mCp1EeOeHNJe2lJx4PBGKTXe+J3jyS5anShQv9Ajppv5fnt41BBnqgTe19eeyBbeclJMHKmTwQQQAABBL53AWV198L53pUGrXBKGyrI1wuDTjz3/Ir3X/L5fEHbo/zvmz7MMBqkruvlqpzXhQpfpj3qfru6umv8945JBwgggAACCARTwGbz3Tk33bvKoBM/DwspvhwWIsjXionhtt6nMvdsLS/v+G0w81W+hKz8a8MKU6TUPVq+Oo3QO31qeeHmdQfvDWa+9I0AAggggMAPJlBWdvjneTkNubHmkn2akOJzoX8svqiGJmTHmclxjuY1f2t6uarq2D0/WFKjdKTsipf/RkvOnxJ3Nmg1xd2akOILAfmeNxokX+Yc76b8zY1M5qM4cgoBBBBA4BYU8Pnkn5baOjTLlu5d8HhG1T//PNOdnznH+0ZebkP6jsIj94+1zVeUV5Nu2dI8ftXyfZY5Gd4NqTPd+VZrZX7u4roV27a1xip7r9+Cj4khIYAAAgggcGMCyuKxioqK29S4sbuCe5XymlQ1X+WtdMHNht4RQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQRuXYH/AQZOFLQVPJlcAAAAAElFTkSuQmCC" />
+      </defs>
+    </svg>
+    <!-- Make sure your <svg> tag has height="40" or style="height: 40px;" -->
+
+    <span class="sep" style="margin-left: 4px;">›</span>
+    <span>Ethical Hacking Series</span>
+    <span class="sep">›</span>
+    <span class="crumb">Module 15: Business Logic Vulnerabilities</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">⚙️ Module 15 · Ethical Hacking Series</div>
+    <h1>Business Logic <span>Vulnerabilities</span></h1>
+    <p class="sub">When the app does exactly what it's told — but you're telling it the wrong thing. Learn how attackers
+      manipulate prices and bypass OTPs.</p>
+    <div class="pills">
+      <span class="pill">💰 Price Manipulation</span>
+      <span class="pill">🎟️ Coupon Exploitation</span>
+      <span class="pill">🔢 OTP Bypass</span>
+      <span class="pill">🔄 Parameter Tampering</span>
+    </div>
+  </div>
+
+  <!-- LESSON TABS -->
+  <div class="lesson-nav">
+    <a href="#l1" class="lesson-tab active">
+      <div class="num">Lesson 1</div>
+      <div class="title">E-Commerce Exploits: Pricing Manipulation & Coupons</div>
+    </a>
+    <a href="#l2" class="lesson-tab">
+      <div class="num">Lesson 2</div>
+      <div class="title">Parameter Tampering, Trust Issues & OTP Bypasses</div>
+    </a>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MAIN -->
+  <!-- ================================================================ -->
+  <div class="main">
+
+    <!-- ================================================================ -->
+    <!-- LESSON 1 -->
+    <!-- ================================================================ -->
+    <div id="l1">
+      <div class="lesson-heading reveal">
+        <div class="icon-wrap" style="background:#fef3c7;">💰</div>
+        <div>
+          <h2>Lesson 1: E-Commerce Exploits — Pricing Manipulation & Coupons</h2>
+          <p>How attackers break the shopping flow — without ever touching the code.</p>
+        </div>
+      </div>
+
+      <!-- What is Business Logic -->
+      <div class="sec reveal">🧠 What is Business Logic?</div>
+
+      <div class="card reveal stagger-1">
+        <h3>The Simple Idea</h3>
+        <ul class="blist">
+          <li><span class="dot"></span><strong>Business Logic:</strong> Rules an app follows (e.g., "discount only once
+            per user").</li>
+          <li><span class="dot"></span><strong>Vulnerability:</strong> Happens when these rules are missing or trusted
+            on the client side. The app does exactly what it's told — but you're telling it the wrong thing.</li>
+        </ul>
+      </div>
+
+      <div class="alert purple reveal stagger-2">
+        <span class="ico">🎯</span>
+        <div><strong>Key difference:</strong> No special payloads (SQLi, XSS) needed. The attacker just uses the app in
+          an unintended way. Scanners can't find them — only humans can.</div>
+      </div>
+
+      <!-- Why Hard to Find -->
+      <div class="card reveal stagger-3">
+        <h3>Why Are These Bugs So Dangerous?</h3>
+        <ul class="blist">
+          <li><span class="dot"></span><strong>Invisible to Scanners:</strong> Logic bugs have no clear pattern, making
+            tools like Burp Scanner useless here.</li>
+          <li><span class="dot"></span><strong>Looks Like Normal Traffic:</strong> No special characters, just regular
+            requests with slightly modified values.</li>
+          <li><span class="dot"></span><strong>High Business Impact:</strong> Direct financial loss, free premium
+            access, negative payments.</li>
+          <li><span class="dot"></span><strong>Bug Bounty Goldmine:</strong> High severity (P1/P2) resulting in massive
+            payouts.</li>
+        </ul>
+      </div>
+
+      <!-- 1.2 Price Manipulation -->
+      <div class="sec reveal">💸 Price Manipulation — The Classic Attack</div>
+
+      <div class="card reveal">
+        <h3>How E-Commerce Pricing Should Work (Secure)</h3>
+        <div class="flow">
+          <div class="flow-step">User adds item to cart</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Server calculates price</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Shows total to user</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">User clicks Pay</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Server verifies price again</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Payment processed ✅</div>
+        </div>
+        <p class="small">In a secure app, price is <strong>always recalculated server-side</strong> at checkout. Client
+          cannot influence it.</p>
+      </div>
+
+      <div class="card reveal" style="border-top:3px solid var(--red)">
+        <h3>How Vulnerable Apps Work (Broken)</h3>
+        <div class="flow">
+          <div class="flow-step">User adds item to cart</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Price sent in request</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step" style="background:#fff5f5;border-color:#fed7d7;color:var(--red)">Attacker modifies
+            price ⚠️</div>
+          <span class="flow-arr">→</span>
+          <div class="flow-step">Server trusts it 💀</div>
+        </div>
+      </div>
+
+      <!-- Attack Demo 1 -->
+      <div class="scenario reveal">
+        <div class="scenario-hd">🛒 Attack Scenario 1: Direct Price Tampering in Request Body</div>
+        <div class="scenario-bd">
+          <p><strong>Target:</strong> An e-commerce site that sends price in the POST request when adding to cart.</p>
+          <p><strong>What you see in Burp Suite:</strong></p>
+          <div class="code">
+            <div class="clabel"><span>Original POST /api/cart/add</span><span class="tag tag-green">200 OK</span></div>
+            <pre>
+<span class="hm">Request Body (original):</span>
+{
+  <span class="hy">"product_id"</span>: <span class="hg">"PHONE-001"</span>,
+  <span class="hy">"name"</span>: <span class="hg">"iPhone 15 Pro"</span>,
+  <span class="hy">"quantity"</span>: <span class="hb">1</span>,
+  <span class="hy">"price"</span>: <span class="hb">134900</span>   <span class="hm">← Server trusts this!</span>
+}
+
+<span class="hm">Attacker modifies in Burp Repeater:</span>
+{
+  <span class="hy">"product_id"</span>: <span class="hg">"PHONE-001"</span>,
+  <span class="hy">"name"</span>: <span class="hg">"iPhone 15 Pro"</span>,
+  <span class="hy">"quantity"</span>: <span class="hb">1</span>,
+  <span class="hy">"price"</span>: <span class="hr">1</span>            <span class="hm">← Changed to ₹1</span>
+}
+
+<span class="hm">Server Response:</span>
+<span class="hg">{"success": true, "cart_total": "₹1.00", "order_placed": true}</span>
+<span class="hr">→ iPhone 15 Pro purchased for ₹1 💀</span></pre>
+          </div>
+          <p><strong>Why it works:</strong> The server uses the price from the request body instead of looking up the
+            real price from its own database. It <em>trusts the client</em>.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Demo -->
+      <div class="sec reveal">🎮 Live Demo — Try It Yourself</div>
+      <div class="card reveal">
+        <h3>Simulate a Price Manipulation Attack</h3>
+        <p class="small" style="margin-bottom:14px">Change the price field below and click "Place Order" — see how a
+          vulnerable server responds:</p>
+      </div>
+      <div class="demo-widget reveal">
+        <div class="demo-bar">
+          <div class="demo-dot" style="background:#ff5f57"></div>
+          <div class="demo-dot" style="background:#ffbd2e"></div>
+          <div class="demo-dot" style="background:#28c840"></div>
+          <div class="demo-url">POST http://shopnest.local/api/cart/checkout</div>
+        </div>
+        <div class="demo-body">
+          <div class="g2">
+            <div>
+              <div class="demo-field">
+                <label>PRODUCT_ID</label>
+                <input class="demo-input" type="text" id="d1-product" value="IPHONE-15-PRO" readonly />
+              </div>
+              <div class="demo-field">
+                <label>PRODUCT_NAME</label>
+                <input class="demo-input" type="text" id="d1-name" value="iPhone 15 Pro" readonly />
+              </div>
+            </div>
+            <div>
+              <div class="demo-field">
+                <label>QUANTITY</label>
+                <input class="demo-input" type="number" id="d1-qty" value="1" />
+              </div>
+              <div class="demo-field">
+                <label>PRICE (₹) — TRY CHANGING THIS ⚠️</label>
+                <input class="demo-input" type="number" id="d1-price" value="134900"
+                  style="border-color:#f97316;color:#f97316" />
+              </div>
+            </div>
+          </div>
+          <button class="demo-btn" onclick="runPriceDemo()">📤 Send Request (Place Order)</button>
+          <button class="demo-btn" onclick="resetPriceDemo()" style="background:#374151;margin-left:8px">Reset</button>
+          <div class="demo-response" id="d1-response">Response will appear here...</div>
+        </div>
+      </div>
+
+      <!-- Scenario 2: Negative Price -->
+      <div class="scenario reveal">
+        <div class="scenario-hd">⚠️ Attack Scenario 2: Negative Price / Negative Quantity</div>
+        <div class="scenario-bd">
+          <p><strong>Even weirder:</strong> Some apps calculate totals as <code>price × quantity</code> and trust both
+            values from the client. What happens if quantity is -1?</p>
+          <div class="code">
+            <div class="clabel"><span>Negative Quantity Attack</span></div>
+            <pre>
+<span class="hm">Normal order:</span>
+{ <span class="hy">"product_id"</span>: <span class="hg">"JEANS-001"</span>, <span class="hy">"price"</span>: <span class="hb">3999</span>, <span class="hy">"quantity"</span>: <span class="hb">1</span> }
+<span class="hm">Total: ₹3,999</span>
+
+<span class="hm">Attacker sends:</span>
+{ <span class="hy">"product_id"</span>: <span class="hg">"JEANS-001"</span>, <span class="hy">"price"</span>: <span class="hb">3999</span>, <span class="hy">"quantity"</span>: <span class="hr">-1</span> }
+<span class="hm">Total: </span><span class="hr">-₹3,999  ← Store OWES the attacker money!</span>
+<span class="hr">→ Wallet balance increases by ₹3,999 💀</span></pre>
+          </div>
+          <p><strong>Real-world impact:</strong> Reported on multiple Indian e-commerce platforms. Attackers used
+            wallet/cashback credits that went into the positive balance.</p>
+        </div>
+      </div>
+
+      <!-- 1.3 Coupon Exploitation -->
+      <div class="sec reveal">🎟️ Coupon & Discount Exploitation</div>
+
+      <div class="card reveal">
+        <h3>Types of Coupon Vulnerabilities</h3>
+        <ul class="blist">
+          <li><span class="dot"></span><strong>Reuse of single-use coupons</strong> — Coupon should work once, but
+            server doesn't check if it was already used.</li>
+          <li><span class="dot"></span><strong>Stacking multiple exclusive coupons</strong> — "Only one discount at a
+            time" — but you can send multiple in the same request.</li>
+          <li><span class="dot"></span><strong>Applying referral codes to your own account</strong> — Refer yourself for
+            free credits by creating a second account.</li>
+          <li><span class="dot"></span><strong>Integer overflow on discounts</strong> — Discount is calculated as a %
+            but overflows past 100%, resulting in negative price.</li>
+          <li><span class="dot"></span><strong>Race condition on coupon redemption</strong> — Send 50 parallel requests
+            to redeem a 1-time coupon — multiple may succeed.</li>
+        </ul>
+      </div>
+
+      <div class="scenario reveal">
+        <div class="scenario-hd">🎟️ Attack Scenario 3: Coupon Reuse via Race Condition</div>
+        <div class="scenario-bd">
+          <p><strong>Setup:</strong> Coupon "SAVE50" gives ₹500 off. It's "one time use per account". But the server
+            checks usage <em>before</em> applying and marks it used <em>after</em> — there's a window.</p>
+          <div class="code">
+            <div class="clabel"><span>Race Condition Attack — Burp Intruder (Turbo Intruder)</span></div>
+            <pre>
+<span class="hm">Step 1: Set up 50 parallel requests in Turbo Intruder</span>
+
+<span class="hy">POST</span> /api/apply-coupon
+{ <span class="hy">"coupon_code"</span>: <span class="hg">"SAVE50"</span>, <span class="hy">"order_id"</span>: <span class="hb">9001</span> }
+
+<span class="hm">Send all 50 simultaneously → Server processes multiple before</span>
+<span class="hm">marking coupon as "used"</span>
+
+<span class="hg">Response (multiple): {"success": true, "discount": 500}</span>
+<span class="hr">→ ₹500 discount applied 40 times = ₹20,000 off 💀</span>
+
+<span class="hm">Fix: Use DB transaction with row-level locking on coupon</span></pre>
+          </div>
+          <p><strong>Burp tool:</strong> Use <strong>Turbo Intruder</strong> (Extensions tab in Burp). It sends hundreds
+            of parallel requests in milliseconds — perfect for race condition testing.</p>
+        </div>
+      </div>
+
+      <div class="scenario reveal">
+        <div class="scenario-hd">🔁 Attack Scenario 4: Stacking Exclusive Coupons</div>
+        <div class="scenario-bd">
+          <p><strong>The rule:</strong> "Only one discount coupon per order." But what if you send both in the same
+            request?</p>
+          <div class="code">
+            <div class="clabel"><span>Normal Request</span></div>
+            <pre>
+POST /api/checkout
+{
+  <span class="hy">"order_id"</span>: <span class="hb">9001</span>,
+  <span class="hy">"coupon"</span>: <span class="hg">"FIRST50"</span>   <span class="hm">← 50% off (new user)</span>
+}
+
+<span class="hm">Attacker changes to array:</span>
+{
+  <span class="hy">"order_id"</span>: <span class="hb">9001</span>,
+  <span class="hy">"coupon"</span>: [<span class="hg">"FIRST50"</span>, <span class="hg">"SAVE200"</span>, <span class="hg">"DIWALI30"</span>]
+}
+<span class="hm">↑ JSON array instead of string</span>
+<span class="hr">→ All three coupons apply: 50% + ₹200 + 30% = almost free order 💀</span></pre>
+          </div>
+          <p><strong>Why it works:</strong> Server validates one coupon but doesn't handle arrays. The loop applies all
+            three without checking exclusivity again.</p>
+        </div>
+      </div>
+
+      <!-- Testing Methodology -->
+      <div class="sec reveal">🧪 How to Test — Pricing & Coupon Bugs</div>
+      <div class="card reveal">
+        <h3>Step-by-Step Testing Approach</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Intercept & Find</h4>
+              <p>Capture checkout requests in Burp. Look for fields like: <code>price</code>, <code>amount</code>,
+                <code>total</code>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Tamper Values</h4>
+              <p>Test with: <code>0</code>, <code>1</code>, <code>-1</code>, <code>0.001</code>, or empty strings. Test
+                negative quantities.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Test Coupons</h4>
+              <p>Try reusing coupons, applying multiple via array <code>["CODE1", "CODE2"]</code>, or use Turbo Intruder
+                for race conditions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prevention -->
+      <div class="sec reveal">🛡️ How to Fix These Bugs</div>
+      <ul class="chklist reveal">
+        <li><span class="chk-y">✅</span>Always calculate price <strong>server-side</strong> from the product database —
+          never trust client-sent price</li>
+        <li><span class="chk-y">✅</span>Validate quantity: must be a positive integer, min=1, max=reasonable limit</li>
+        <li><span class="chk-y">✅</span>Mark coupons as "used" <strong>before</strong> applying the discount (use DB
+          transactions)</li>
+        <li><span class="chk-y">✅</span>Add rate limiting on coupon endpoints (max 3 attempts per minute per user)</li>
+        <li><span class="chk-y">✅</span>Use idempotency keys for checkout — same key = same result, can't be replayed
+        </li>
+        <li><span class="chk-n">❌</span>Never accept price, amount, or discount fields from client in checkout requests
+        </li>
+        <li><span class="chk-n">❌</span>Never use client-side JavaScript to calculate final order totals</li>
+        <li><span class="chk-n">❌</span>Never let coupon apply logic run outside a database transaction</li>
+      </ul>
+
+      <!-- L1 Takeaways -->
+      <div class="sec reveal">📌 Lesson 1 Takeaways</div>
+      <div class="g2 reveal">
+        <div class="hbox green-hbox">
+          <h3 style="color:#14532d">✅ Key Concepts</h3>
+          <ul class="blist">
+            <li><span class="dot" style="background:var(--green)"></span>Price must always come from server DB</li>
+            <li><span class="dot" style="background:var(--green)"></span>Negative values = wallet credit trick</li>
+            <li><span class="dot" style="background:var(--green)"></span>Race conditions bypass single-use limits</li>
+            <li><span class="dot" style="background:var(--green)"></span>Arrays can bypass "one coupon" rules</li>
+          </ul>
+        </div>
+        <div class="hbox red-hbox">
+          <h3 style="color:#9b1c1c">🎯 Bug Bounty Checklist</h3>
+          <ul class="blist">
+            <li><span class="dot" style="background:var(--red)"></span>Intercept all cart/checkout requests</li>
+            <li><span class="dot" style="background:var(--red)"></span>Try price=1, price=-1, price=0</li>
+            <li><span class="dot" style="background:var(--red)"></span>Try qty=-1 on all product fields</li>
+            <li><span class="dot" style="background:var(--red)"></span>Replay coupons, stack them as arrays</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="div" />
+
+      <!-- ================================================================ -->
+      <!-- LESSON 2 -->
+      <!-- ================================================================ -->
+      <div id="l2">
+        <div class="lesson-heading reveal">
+          <div class="icon-wrap" style="background:#ede9fe;">🔄</div>
+          <div>
+            <h2>Lesson 2: Parameter Tampering, Trust Issues & OTP Bypasses</h2>
+            <p>Manipulating hidden inputs, abusing workflow trust, and skipping authentication entirely.</p>
+          </div>
+        </div>
+
+        <!-- 2.1 Parameter Tampering -->
+        <div class="sec reveal">🔄 Parameter Tampering — What & Why</div>
+
+        <div class="card reveal">
+          <h3>What is Parameter Tampering?</h3>
+          <p>Modifying data sent between browser and server (like URL params, hidden fields, cookies) to perform
+            unintended actions.</p>
+          <div class="alert warn" style="margin-top: 14px; margin-bottom: 0;">
+            <span class="ico">⚠️</span>
+            <div><strong>Trust Boundary:</strong> Anything that leaves the server is in the attacker's hands. If the
+              server blindly trusts it when it comes back, it's vulnerable.</div>
+          </div>
+        </div>
+
+        <!-- Where Parameters Live -->
+        <div class="card reveal">
+          <h3>Where Do Tamperable Parameters Hide?</h3>
+          <div class="g2">
+            <div>
+              <p><strong>1. URL Query Strings</strong></p>
+              <div class="code" style="margin:8px 0">
+                <pre style="font-size:12px"><span class="hm">Original:</span>
+/checkout?plan=<span class="hg">free</span>&discount=<span class="hb">0</span>
+
+<span class="hm">Tampered:</span>
+/checkout?plan=<span class="hr">premium</span>&discount=<span class="hr">100</span></pre>
+              </div>
+            </div>
+            <div>
+              <p><strong>2. Hidden HTML Form Fields</strong></p>
+              <div class="code" style="margin:8px 0">
+                <pre style="font-size:12px"><span class="hm">In page source:</span>
+&lt;input type=<span class="hg">"hidden"</span>
+  name=<span class="hy">"price"</span>
+  value=<span class="hb">"4999"</span>&gt;
+
+<span class="hm">Right-click → Inspect → Edit</span>
+<span class="hm">Change to </span><span class="hr">1</span><span class="hm"> → Submit</span></pre>
+              </div>
+            </div>
+            <div>
+              <p><strong>3. Cookies</strong></p>
+              <div class="code" style="margin:8px 0">
+                <pre style="font-size:12px"><span class="hm">Cookie:</span>
+role=<span class="hg">user</span>; vip=<span class="hb">false</span>
+
+<span class="hm">DevTools → Application → Cookies</span>
+<span class="hm">Change to:</span>
+role=<span class="hr">admin</span>; vip=<span class="hr">true</span></pre>
+              </div>
+            </div>
+            <div>
+              <p><strong>4. Request Body (JSON/Form)</strong></p>
+              <div class="code" style="margin:8px 0">
+                <pre
+                  style="font-size:12px"><span class="hm">Normal POST body:</span>
+{<span class="hy">"user_id"</span>:<span class="hb">1003</span>, <span class="hy">"is_admin"</span>:<span class="hr">false</span>}
+
+<span class="hm">In Burp Repeater:</span>
+{<span class="hy">"user_id"</span>:<span class="hb">1003</span>, <span class="hy">"is_admin"</span>:<span class="hr">true</span>}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.2 Trust Issues -->
+        <div class="sec reveal">🤝 Trust Issues — When Apps Trust Too Much</div>
+
+        <div class="scenario reveal">
+          <div class="scenario-hd"><span>🔵</span> Scenario 1: Payment Status Manipulation</div>
+          <div class="scenario-bd">
+            <p><strong>What happens:</strong> After payment, the payment gateway redirects back to the site with a
+              status parameter in the URL. The site trusts this parameter to mark the order as paid.</p>
+            <div class="code">
+              <div class="clabel"><span>Payment Gateway Callback</span></div>
+              <pre>
+<span class="hm">Normal (after real payment):</span>
+GET /payment/callback?order_id=<span class="hb">9001</span>&status=<span class="hg">SUCCESS</span>&txn_id=<span class="hg">TXN123456</span>
+<span class="hm">→ Order marked PAID, product shipped ✅</span>
+
+<span class="hm">Attacker (without paying):</span>
+GET /payment/callback?order_id=<span class="hb">9002</span>&status=<span class="hr">SUCCESS</span>&txn_id=<span class="hr">FAKE999</span>
+<span class="hr">→ Order marked PAID without actual payment 💀</span>
+<span class="hr">→ Free ₹50,000 laptop ordered successfully</span>
+
+<span class="hm">Fix: Verify payment with gateway API server-side using txn_id</span>
+<span class="hm">Never trust client-sent status=SUCCESS</span></pre>
+            </div>
+            <div class="alert danger" style="margin-top:12px">
+              <span class="ico">🚨</span>
+              <span>This was found on multiple real Indian e-commerce platforms. The fix is server-to-server
+                verification: your backend must call the payment gateway's API to confirm the transaction ID is real and
+                amount matches.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario reveal">
+          <div class="scenario-hd"><span>🟠</span> Scenario 2: Account Type / Subscription Bypass</div>
+          <div class="scenario-bd">
+            <p><strong>Setup:</strong> A SaaS app has Free and Premium plans. Plan type is stored in a cookie or URL
+              param that the server trusts.</p>
+            <div class="code">
+              <div class="clabel"><span>Subscription Bypass</span></div>
+              <pre>
+<span class="hm">Free user accesses dashboard:</span>
+GET /dashboard
+Cookie: plan=<span class="hg">free</span>; user_id=1003
+
+<span class="hm">Attacker edits cookie in DevTools:</span>
+Cookie: plan=<span class="hr">premium</span>; user_id=1003
+
+<span class="hr">→ Full premium features unlocked without payment 💀</span>
+<span class="hr">→ Export CSV, API access, advanced analytics — all free</span>
+
+<span class="hm">Fix: Store plan in server-side session, verify against DB</span>
+<span class="hm">Never trust client-sent plan/role values</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.3 OTP Bypass -->
+        <div class="sec reveal">🔢 OTP Bypasses — Skipping 2FA Entirely</div>
+
+        <div class="card reveal">
+          <h3>Why OTP Bypasses Exist</h3>
+          <p>OTP (One-Time Password) is used for login, transactions, and account verification. But if the
+            implementation is lazy, attackers can skip it entirely — without knowing the actual OTP code.</p>
+        </div>
+
+        <div class="scenario reveal">
+          <div class="scenario-hd"><span>1️⃣</span> OTP Bypass Type 1: Response Manipulation</div>
+          <div class="scenario-bd">
+            <p><strong>How it works:</strong> The server sends OTP verification result in the API response. Client-side
+              JS then decides what to do based on this response. Attacker intercepts and modifies the response.</p>
+            <div class="code">
+              <div class="clabel"><span>Intercept Response in Burp → Response Tab</span></div>
+              <pre>
+<span class="hm">Real response when OTP is WRONG:</span>
+{
+  <span class="hy">"success"</span>: <span class="hr">false</span>,
+  <span class="hy">"message"</span>: <span class="hg">"Invalid OTP"</span>,
+  <span class="hy">"verified"</span>: <span class="hr">false</span>
+}
+
+<span class="hm">Attacker modifies response in Burp (Intercept → Response):</span>
+{
+  <span class="hy">"success"</span>: <span class="hg">true</span>,
+  <span class="hy">"message"</span>: <span class="hg">"OTP verified"</span>,
+  <span class="hy">"verified"</span>: <span class="hg">true</span>
+}
+
+<span class="hr">→ JS sees "success: true" and logs user in 💀</span>
+<span class="hr">→ Full account access without knowing the OTP</span></pre>
+            </div>
+            <p><strong>In Burp:</strong> Go to Proxy → Intercept → right-click → "Do intercept → Response to this
+              request". Modify before forwarding.</p>
+          </div>
+        </div>
+
+        <!-- Live OTP Demo -->
+        <div class="demo-widget reveal">
+          <div class="demo-bar">
+            <div class="demo-dot" style="background:#ff5f57"></div>
+            <div class="demo-dot" style="background:#ffbd2e"></div>
+            <div class="demo-dot" style="background:#28c840"></div>
+            <div class="demo-url">POST http://shop.local/api/verify-otp</div>
+          </div>
+          <div class="demo-body">
+            <p style="color:#7c8db5;font-size:13px;margin-bottom:14px">Simulate OTP Response Manipulation — Change
+              "false" to "true" in response:</p>
+            <div class="g2">
+              <div>
+                <div class="demo-field">
+                  <label>REQUEST BODY (sent to server)</label>
+                  <textarea class="demo-input" style="height:90px;resize:none"
+                    id="d2-req">{"phone": "+91-9833333333","otp": "9999"}</textarea>
+                </div>
+              </div>
+              <div>
+                <div class="demo-field">
+                  <label>MODIFY SERVER RESPONSE ✏️ (this is what Burp lets you change)</label>
+                  <textarea class="demo-input" style="height:90px;resize:none;border-color:#f97316"
+                    id="d2-res">{"success": false, "message": "Invalid OTP", "verified": false}</textarea>
+                </div>
+              </div>
+            </div>
+            <button class="demo-btn" onclick="runOTPDemo()">▶ Simulate Response Manipulation</button>
+            <div class="demo-response" id="d2-response">Result will appear here...</div>
+          </div>
+        </div>
+
+        <div class="scenario reveal" style="margin-top:18px">
+          <div class="scenario-hd"><span>2️⃣</span> OTP Bypass Type 2: No Rate Limiting (Brute Force)</div>
+          <div class="scenario-bd">
+            <p><strong>Setup:</strong> 4-digit OTP = 10,000 possible combinations. If there's no rate limit or lockout,
+              brute force it with Burp Intruder.</p>
+            <div class="code">
+              <div class="clabel"><span>Burp Intruder — Brute Force OTP</span></div>
+              <pre>
+POST /api/verify-otp
+{ <span class="hy">"phone"</span>: <span class="hg">"+91-9811111111"</span>, <span class="hy">"otp"</span>: <span class="hr">§0000§</span> }
+
+<span class="hm">Payload: Numbers 0000 → 9999 (10,000 values)</span>
+<span class="hm">Attack type: Sniper</span>
+<span class="hm">Filter: Response length different from "Invalid OTP" response</span>
+
+<span class="hg">Hit at 7431: {"success": true, "token": "eyJhbGciOiJ..."}</span>
+<span class="hr">→ Account taken over in under 2 minutes 💀</span>
+
+<span class="hm">Fix: Max 3 attempts, 30s lockout, OTP expires in 5 minutes</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario reveal">
+          <div class="scenario-hd"><span>3️⃣</span> OTP Bypass Type 3: OTP Reuse</div>
+          <div class="scenario-bd">
+            <p><strong>How it works:</strong> OTP is verified once but not invalidated after use. The same OTP can be
+              reused — even hours later.</p>
+            <div class="code">
+              <div class="clabel"><span>OTP Reuse Attack</span></div>
+              <pre>
+<span class="hm">Step 1: Request OTP for your own phone</span>
+POST /api/send-otp → OTP: <span class="hg">4729</span> received on +91-9833333333
+
+<span class="hm">Step 2: Use OTP to verify → Login successful</span>
+
+<span class="hm">Step 3 (10 minutes later): Replay same OTP</span>
+POST /api/verify-otp
+{ <span class="hy">"phone"</span>: <span class="hg">"+91-9833333333"</span>, <span class="hy">"otp"</span>: <span class="hg">"4729"</span> }
+
+<span class="hg">{"success": true}</span>
+<span class="hr">→ OTP still works! No expiry, no single-use enforcement 💀</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario reveal">
+          <div class="scenario-hd"><span>4️⃣</span> OTP Bypass Type 4: Skip OTP Step Entirely</div>
+          <div class="scenario-bd">
+            <p><strong>Setup:</strong> Multi-step login: Step 1 → enter password → Step 2 → enter OTP → Step 3 → logged
+              in. If Step 3 token can be reached without completing Step 2:</p>
+            <div class="code">
+              <div class="clabel"><span>Workflow Step Skip</span></div>
+              <pre>
+<span class="hm">Normal flow:</span>
+POST /api/login          → returns <span class="hy">{"step": 2, "session_token": "abc"}</span>
+POST /api/verify-otp     → returns <span class="hy">{"step": 3, "auth_token": "xyz"}</span>
+POST /api/complete-login → logged in with auth_token
+
+<span class="hm">Attacker skips step 2:</span>
+POST /api/login → gets session_token: "abc"
+
+<span class="hm">Directly hits step 3:</span>
+POST /api/complete-login
+{ <span class="hy">"session_token"</span>: <span class="hg">"abc"</span> }
+
+<span class="hg">{"success": true, "user": "alice@gmail.com"}</span>
+<span class="hr">→ Logged in as Alice without OTP 💀</span>
+<span class="hr">→ Server checked session_token but not whether OTP step was completed</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.4 More Parameter Tampering -->
+        <div class="sec reveal">🔧 More Parameter Tampering Examples</div>
+
+        <div class="g2 reveal">
+          <div class="card" style="border-top:3px solid var(--orange)">
+            <h3>🔢 Order of Operations Abuse</h3>
+            <p>Apply discount <em>after</em> calculating tax instead of before. Manipulate the sequence of operations by
+              sending requests out of order.</p>
+            <div class="code" style="margin:8px 0">
+              <pre style="font-size:12px">
+<span class="hm">Normal: price → apply tax → apply discount</span>
+<span class="hm">Total: ₹1000 + 18% = ₹1180 - 10% = ₹1062</span>
+
+<span class="hm">Attacker sends discount FIRST:</span>
+<span class="hm">₹1000 - 10% = ₹900 → tax on ₹900</span>
+<span class="hr">= Pays less tax too</span></pre>
+            </div>
+          </div>
+          <div class="card" style="border-top:3px solid var(--purple)">
+            <h3>💳 Wallet / Referral Abuse</h3>
+            <p>Refer yourself using a second account to get signup bonus credited to your wallet infinitely.</p>
+            <div class="code" style="margin:8px 0">
+              <pre style="font-size:12px">
+<span class="hm">Create account A (attacker)</span>
+<span class="hm">Create account B with A's referral code</span>
+<span class="hg">→ A gets ₹200 referral bonus</span>
+<span class="hm">Delete B, create new B with same code</span>
+<span class="hg">→ A gets ₹200 again</span>
+<span class="hr">→ Repeat 100x = ₹20,000 wallet credit 💀</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testing Methodology L2 -->
+        <div class="sec reveal">🧪 Testing Methodology — Parameter Tampering & OTP</div>
+        <div class="card reveal">
+          <h3>What to Test in Every Web App</h3>
+          <table class="comp-table">
+            <tr>
+              <th>Parameter Type</th>
+              <th>Where to Find It</th>
+              <th>What to Try</th>
+            </tr>
+            <tr>
+              <td><strong>Hidden form fields</strong></td>
+              <td>Right-click → View Source or DevTools Elements</td>
+              <td>Change price, role, plan, status values</td>
+            </tr>
+            <tr>
+              <td><strong>URL params</strong></td>
+              <td>Browser address bar</td>
+              <td>Change plan=free to premium, status=pending to success</td>
+            </tr>
+            <tr>
+              <td><strong>Cookie values</strong></td>
+              <td>DevTools → Application → Cookies</td>
+              <td>Change role=user to admin, is_premium=false to true</td>
+            </tr>
+            <tr>
+              <td><strong>Request body</strong></td>
+              <td>Burp Suite → Intercept or Repeater</td>
+              <td>Modify any boolean, role, amount, status field</td>
+            </tr>
+            <tr>
+              <td><strong>OTP endpoints</strong></td>
+              <td>Network tab on login/verify pages</td>
+              <td>Brute force, response modify, reuse, skip step</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Prevention L2 -->
+        <div class="sec reveal">🛡️ Fix: How to Prevent These Bugs</div>
+        <ul class="chklist reveal">
+          <li><span class="chk-y">✅</span>Never trust client-sent status values — verify payment server-to-server with
+            gateway API</li>
+          <li><span class="chk-y">✅</span>OTP must expire after 5 minutes and become invalid after first use</li>
+          <li><span class="chk-y">✅</span>Implement rate limiting: max 3 OTP attempts per 30 minutes per phone number
+          </li>
+          <li><span class="chk-y">✅</span>Track multi-step flow completion server-side — each step flags a session
+            variable</li>
+          <li><span class="chk-y">✅</span>Store user role, plan, and subscription server-side only — in DB, not in
+            cookies or params</li>
+          <li><span class="chk-y">✅</span>Validate all business rules on the server regardless of what client sends</li>
+          <li><span class="chk-n">❌</span>Never make authorization decisions based on URL params like
+            <code>?role=admin</code>
+          </li>
+          <li><span class="chk-n">❌</span>Never verify OTP success on client-side — always server-side with proper
+            session state</li>
+        </ul>
+
+        <!-- Final Takeaway -->
+        <div class="sec reveal">📌 Lesson 2 Takeaways</div>
+        <div class="hbox purple-hbox reveal">
+          <h3 style="color:#4c1d95">🎯 Business Logic Bug Hunting Mindset</h3>
+          <p style="font-size:14px;color:#5b21b6;margin-bottom:14px">These bugs require thinking like a business
+            analyst, not just a hacker. Ask yourself: <em>"What rules does this app enforce? Which side enforces them?
+              Can I skip or reverse any step?"</em></p>
+          <div class="g2">
+            <ul class="blist">
+              <li><span class="dot" style="background:var(--purple)"></span>Map every workflow end-to-end before testing
+              </li>
+              <li><span class="dot" style="background:var(--purple)"></span>Look for every client-sent parameter</li>
+              <li><span class="dot" style="background:var(--purple)"></span>Try skipping steps in multi-step flows</li>
+              <li><span class="dot" style="background:var(--purple)"></span>Race condition every "one-time" action</li>
+            </ul>
+            <ul class="blist">
+              <li><span class="dot" style="background:var(--purple)"></span>Response manipulation on all boolean results
+              </li>
+              <li><span class="dot" style="background:var(--purple)"></span>OTP: brute, reuse, and response tamper</li>
+              <li><span class="dot" style="background:var(--purple)"></span>Negative values on all numeric fields</li>
+              <li><span class="dot" style="background:var(--purple)"></span>Array instead of string on restricted fields
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="alert success reveal" style="margin-top:18px">
+          <span class="ico">💡</span>
+          <div><strong>Bug Bounty Payout Potential:</strong> Business logic bugs are typically <span
+              class="tag tag-red">P1 Critical</span> or <span class="tag tag-orange">P2 High</span>. Price manipulation
+            that results in financial loss = P1. OTP bypass = P1 (ATO risk). Payment status manipulation = P1. Expect
+            ₹1,00,000–₹10,00,000 payouts on major platforms.</div>
+        </div>
+
+      </div><!-- /l2 -->
+    </div><!-- /l1 wrapper -->
+  </div><!-- /main -->
+
+  <!-- FOOTER -->
+  <footer>
+    <div style="margin-bottom: 24px; display: flex; justify-content: center;">
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="116" height="47"
+        viewBox="0 0 116 47" fill="none">
+        <style xmlns="" class="adjust-screen-brightness" media="screen">
+          html {
+            filter: brightness(1.12) !important;
+          }
+        </style>
+        <rect width="116" height="47" fill="url(#pattern0_640_1276)" />
+        <defs>
+          <pattern id="pattern0_640_1276" patternContentUnits="objectBoundingBox" width="1" height="1">
+            <use xlink:href="#image0_640_1276" transform="matrix(0.002 0 0 0.00493617 0 -0.0380426)" />
+          </pattern>
+          <image id="image0_640_1276" width="500" height="218"
+            xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAADaCAYAAABQB7B4AAAgAElEQVR4AeydB1hTV//H6b/v2/Z927dv3/0K1NHa2lo7tO6NA/fWuvdEJAMICI43Kiom7L33jIQVEhIIRFZYIWEYBIKi4rZqm9aooNz/cwI3hnADOFk/nuc8595zc8895/P7cb/3nHvOuQYG8AcEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQOCNEbhb89DwnuKesTpcu2eMSbA/vrGLQcYDigCGYe/83KgyQr71c63KCJNj7w0oAFBZIAAEgMDbIlCd3LhQdPS8MPeYPC//ZHWe2Lkmt9C1LqzUu96mMvKypSL9FlUhuL7kUvb1Ebcrf/lMqcT+8bbKBtfp/QSwW9iHv9x6NOxK6e3P6vl3hp9nXzOpTrxGLQ+9aFniWW9d4Fznk3/mQk6uQ3VeDl1+LvfEeapEIoEHxt5vWighEAACfY1AveA6LcOy4mGGVQXWGsqxDKvypwKrchVKz7SufJhhU3E3y66yUkQ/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" />
+        </defs>
+      </svg>
+      <!-- Make sure your <svg> tag has height="72" or style="height: 72px;" -->
+
+    </div>
+    <span class="tagline">Keep Learning Keep Hacking 🚀</span>
+    <span><span class="brand-f">CyberTechAjju</span> &nbsp;×&nbsp; <span class="td">TuteDude</span> — Ethical Hacking
+      Series</span>
+    <div style="margin-top:6px;font-size:12px;opacity:.45;">Module 15 · Business Logic Vulnerabilities · Educational Use
+      Only · Test only on authorized targets</div>
+  </footer>
+
+  <script>
+    /* ── INTERSECTION OBSERVER for scroll reveals ── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal, .reveal-left').forEach(el => observer.observe(el));
+
+    /* ── PRICE MANIPULATION DEMO ── */
+    function runPriceDemo() {
+      const price = parseFloat(document.getElementById('d1-price').value);
+      const qty = parseInt(document.getElementById('d1-qty').value);
+      const res = document.getElementById('d1-response');
+      const total = price * qty;
+
+      setTimeout(() => {
+        if (isNaN(price) || isNaN(qty)) {
+          res.className = 'demo-response error-res';
+          res.textContent = '400 Bad Request: Invalid fields';
+          return;
+        }
+        if (price <= 0 || qty <= 0) {
+          res.className = 'demo-response success-res';
+          res.innerHTML = `<span style="color:#f38ba8">⚠️  VULNERABILITY TRIGGERED!</span>\n{\n  "success": true,\n  "order_id": "ORD-7291",\n  "product": "iPhone 15 Pro",\n  "charged_amount": "₹${total.toFixed(2)}",\n  "status": "CONFIRMED"\n}\n\n<span style="color:#f9e2af">→ Server trusted client price without DB lookup</span>\n<span style="color:#a6e3a1">→ Real price: ₹1,34,900 | You paid: ₹${total.toFixed(2)}</span>`;
+        } else if (price < 134900) {
+          res.className = 'demo-response success-res';
+          res.innerHTML = `<span style="color:#f38ba8">⚠️  PRICE MANIPULATION WORKED!</span>\n{\n  "success": true,\n  "order_id": "ORD-7291",\n  "charged_amount": "₹${total.toFixed(2)}",\n  "status": "CONFIRMED"\n}\n<span style="color:#a6e3a1">→ Saved: ₹${(134900 * qty - total).toFixed(2)}</span>`;
+        } else {
+          res.className = 'demo-response';
+          res.innerHTML = `{\n  "success": true,\n  "order_id": "ORD-7291",\n  "charged_amount": "₹${total.toFixed(2)}",\n  "status": "CONFIRMED"\n}`;
+        }
+      }, 400);
+
+      res.className = 'demo-response';
+      res.textContent = 'Sending request...';
+    }
+
+    function resetPriceDemo() {
+      document.getElementById('d1-price').value = 134900;
+      document.getElementById('d1-qty').value = 1;
+      document.getElementById('d1-response').className = 'demo-response';
+      document.getElementById('d1-response').textContent = 'Response will appear here...';
+    }
+
+    /* ── OTP RESPONSE MANIPULATION DEMO ── */
+    function runOTPDemo() {
+      const res = document.getElementById('d2-response');
+      const modifiedRes = document.getElementById('d2-res').value;
+
+      res.className = 'demo-response';
+      res.textContent = 'Intercepting response...';
+
+      setTimeout(() => {
+        try {
+          const parsed = JSON.parse(modifiedRes);
+          if (parsed.success === true || parsed.verified === true) {
+            res.className = 'demo-response success-res';
+            res.innerHTML = `<span style="color:#f38ba8">⚠️  OTP BYPASS SUCCESSFUL!</span>\n\nModified response forwarded to client:\n${JSON.stringify(parsed, null, 2)}\n\n<span style="color:#a6e3a1">→ Client JS reads "success: true"</span>\n<span style="color:#a6e3a1">→ User logged in without valid OTP</span>\n<span style="color:#f9e2af">→ This is P1 — Account Takeover</span>`;
+          } else {
+            res.className = 'demo-response error-res';
+            res.innerHTML = `Original server response forwarded:\n${JSON.stringify(parsed, null, 2)}\n\n<span style="color:#6c7086">→ Login blocked. Try changing "success": false → true</span>`;
+          }
+        } catch (e) {
+          res.className = 'demo-response error-res';
+          res.textContent = 'Invalid JSON in response field. Fix the JSON format and try again.';
+        }
+      }, 600);
+    }
+
+    /* ── LESSON TAB ACTIVE STATE ON SCROLL ── */
+    const tabs = document.querySelectorAll('.lesson-tab');
+    const sections = [document.getElementById('l1'), document.getElementById('l2')];
+    window.addEventListener('scroll', () => {
+      let current = 0;
+      sections.forEach((s, i) => {
+        if (s && window.scrollY + 200 >= s.offsetTop) current = i;
+      });
+      tabs.forEach((t, i) => t.classList.toggle('active', i === current));
+    });
+  </script>
+</body>
+
+</html>

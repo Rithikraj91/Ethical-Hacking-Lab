@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kali Linux Masterclass — TuteDude | CyberTechAjju</title>
+<meta name="description" content="Complete Kali Linux guide for beginners — commands, tools, tips and more. By TuteDude & CyberTechAjju">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0b0e17;--surface:rgba(38,166,154,.06);--card:rgba(38,166,154,.08);
+--kali:#367bf5;--kali2:#26a69a;--cyan:#06d6a0;--green:#00e676;
+--blue:#367bf5;--purple:#7c4dff;--red:#ff5252;--orange:#ff9100;--yellow:#ffd740;
+--text:#e0e6ed;--muted:#7a8a9e;--glow:0 0 25px rgba(54,123,245,.3);
+--font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font)}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+background:
+  linear-gradient(rgba(54,123,245,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(54,123,245,.04) 1px,transparent 1px);
+background-size:50px 50px;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:0;
+background:radial-gradient(ellipse at 50% 0%,rgba(54,123,245,.12) 0%,transparent 55%);pointer-events:none}
+
+#deck{position:relative;width:100%;height:100%;z-index:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:60px 80px;opacity:0;visibility:hidden;transform:translateY(35px) scale(.97);
+transition:opacity .5s ease,transform .5s ease,visibility 0s .5s;overflow-y:auto}
+.slide.active{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition:opacity .5s ease,transform .5s ease,visibility 0s 0s}
+
+.logo-corner{position:fixed;top:22px;left:26px;z-index:100;height:34px;opacity:.8}
+.logo-title{height:52px;margin-bottom:16px;filter:drop-shadow(0 0 16px rgba(54,123,245,.4))}
+.brand{position:fixed;top:24px;right:28px;z-index:100;font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:2px}
+
+h1{font-size:clamp(1.9rem,4.2vw,3.4rem);font-weight:800;
+background:linear-gradient(135deg,var(--kali),var(--cyan));
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+text-align:center;line-height:1.15;margin-bottom:10px}
+h2{font-size:clamp(1.3rem,2.8vw,2rem);font-weight:700;color:var(--kali);text-align:center;margin-bottom:16px;text-shadow:0 0 18px rgba(54,123,245,.25)}
+h3{font-size:clamp(.9rem,1.6vw,1.2rem);font-weight:600;color:var(--cyan);margin-bottom:8px}
+p,.desc{font-size:clamp(.82rem,1.2vw,1rem);color:var(--muted);line-height:1.7;max-width:820px;text-align:center}
+.subtitle{font-size:clamp(.9rem,1.5vw,1.15rem);color:var(--muted);margin-bottom:6px;font-weight:300}
+.part-label{font-family:var(--mono);font-size:.72rem;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+
+.glitch{position:relative;animation:glitchClip 3s infinite}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.glitch::before{animation:glitchTop 2.5s infinite;clip-path:inset(0 0 60% 0);color:var(--cyan)}
+.glitch::after{animation:glitchBot 3s infinite;clip-path:inset(60% 0 0 0);color:var(--kali)}
+@keyframes glitchTop{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-1px)}}
+@keyframes glitchBot{0%,100%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}75%{transform:translateX(1px)}}
+@keyframes glitchClip{0%,100%{opacity:1}93%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+
+.cards{display:grid;gap:14px;width:100%;max-width:1020px;margin-top:10px}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:1fr 1fr 1fr}
+.cards.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.card{background:var(--card);border:1px solid rgba(54,123,245,.15);border-radius:12px;padding:18px 20px;
+backdrop-filter:blur(10px);transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:var(--kali)}
+.card .icon{font-size:1.5rem;margin-bottom:6px;display:block}
+.card h3{font-size:.95rem;margin-bottom:5px}
+.card p{font-size:.8rem;text-align:left;line-height:1.55}
+
+/* terminal block */
+.terminal{background:#0d1117;border:1px solid rgba(54,123,245,.2);border-radius:10px;padding:0;
+width:100%;max-width:900px;margin-top:10px;overflow:hidden;font-family:var(--mono);font-size:.78rem}
+.terminal-bar{background:#161b22;padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(54,123,245,.1)}
+.terminal-dot{width:10px;height:10px;border-radius:50%}
+.terminal-dot.r{background:#ff5f57}.terminal-dot.y{background:#febc2e}.terminal-dot.g{background:#28c840}
+.terminal-bar span{margin-left:8px;color:var(--muted);font-size:.7rem}
+.terminal-body{padding:14px 18px;line-height:1.8;color:#c9d1d9;overflow-x:auto;white-space:pre-wrap}
+.terminal-body .prompt{color:var(--cyan)}
+.terminal-body .cmd{color:#f0f0f0;font-weight:500}
+.terminal-body .comment{color:#6a737d;font-style:italic}
+.terminal-body .output{color:#8b949e}
+.terminal-body .highlight{color:var(--green)}
+
+.steps{display:flex;flex-direction:column;gap:9px;width:100%;max-width:900px;margin-top:8px}
+.step{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid rgba(54,123,245,.12);
+border-radius:10px;padding:12px 16px;backdrop-filter:blur(10px);transition:transform .3s,box-shadow .3s}
+.step:hover{transform:translateX(5px);box-shadow:var(--glow)}
+.step-num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--kali),var(--cyan));
+display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff}
+.step-body h3{font-size:.9rem;margin-bottom:2px}
+.step-body p{font-size:.78rem;text-align:left;line-height:1.5}
+
+.tag{display:inline-block;font-family:var(--mono);font-size:.68rem;padding:3px 10px;border-radius:20px;margin:3px;
+background:rgba(54,123,245,.12);border:1px solid rgba(54,123,245,.25);color:var(--kali)}
+
+.final-text{font-size:clamp(1.5rem,3.8vw,2.8rem);font-weight:900;text-align:center;letter-spacing:2px;
+background:linear-gradient(90deg,var(--kali),var(--cyan),var(--kali));background-size:200% auto;
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+
+#nav{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:14px;
+background:rgba(11,14,23,.9);border:1px solid rgba(54,123,245,.2);border-radius:40px;padding:9px 26px;
+backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#nav button{background:none;border:2px solid var(--kali);color:var(--text);font-family:var(--font);font-size:.82rem;
+font-weight:600;padding:7px 20px;border-radius:22px;cursor:pointer;transition:all .25s}
+#nav button:hover{background:var(--kali);color:#fff;box-shadow:0 0 16px rgba(54,123,245,.4)}
+#counter{font-family:var(--mono);font-size:.82rem;color:var(--muted);min-width:54px;text-align:center}
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--kali),var(--cyan));z-index:300;transition:width .4s ease}
+
+@media(max-width:768px){
+.slide{padding:40px 20px}
+.cards.c3,.cards.c4{grid-template-columns:1fr 1fr}
+.cards.c2{grid-template-columns:1fr}
+#nav{padding:7px 16px;gap:8px;bottom:14px}
+}
+@media(max-width:480px){
+.cards.c3,.cards.c4,.cards.c2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<img class="logo-corner" src="sidebar-td-logo.svg" alt="TuteDude">
+<span class="brand">CyberTechAjju</span>
+<div id="progress" style="width:0%"></div>
+
+<div id="deck">
+
+<!-- S1: Title -->
+<div class="slide active" id="s1">
+<img class="logo-title" src="sidebar-td-logo.svg" alt="TuteDude">
+<p class="part-label">TuteDude × CyberTechAjju</p>
+<h1 class="glitch" data-text="Kali Linux Masterclass">Kali Linux Masterclass</h1>
+<p class="subtitle" style="margin-top:8px">Your Complete Beginner's Guide to Kali Linux 🐉</p>
+<p style="margin-top:16px;font-size:.78rem;color:var(--muted)">Use <span class="tag">← →</span> arrow keys or buttons to navigate</p>
+</div>
+
+<!-- S2: What is Kali Linux -->
+<div class="slide" id="s2">
+<h2>🐉 What is Kali Linux?</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🐧</span><h3>Linux-Based OS</h3>
+<p>Kali Linux is a Debian-based Linux distribution designed specifically for penetration testing and security auditing.</p></div>
+<div class="card"><span class="icon">🔧</span><h3>Pre-loaded Tools</h3>
+<p>It comes with 600+ pre-installed security tools like Nmap, Metasploit, Burp Suite, Wireshark, and many more.</p></div>
+<div class="card"><span class="icon">🆓</span><h3>Free &amp; Open Source</h3>
+<p>Completely free to download and use. Maintained by Offensive Security — the creators of the OSCP certification.</p></div>
+</div>
+<p style="margin-top:14px">💡 <strong>Think of it as:</strong> A toolbox built for ethical hackers — everything you need comes pre-installed!</p>
+</div>
+
+<!-- S3: Who Uses Kali Linux -->
+<div class="slide" id="s3">
+<h2>👥 Who Uses Kali Linux?</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🎯</span><h3>Penetration Testers</h3>
+<p>Professional pentesters use Kali to find vulnerabilities in systems, networks, and web applications.</p></div>
+<div class="card"><span class="icon">🛡️</span><h3>Security Analysts</h3>
+<p>Blue team members use it for security assessments, vulnerability scanning, and network monitoring.</p></div>
+<div class="card"><span class="icon">🐛</span><h3>Bug Bounty Hunters</h3>
+<p>Freelance hackers use Kali tools to find bugs in companies' systems and earn rewards.</p></div>
+<div class="card"><span class="icon">🔬</span><h3>Forensic Investigators</h3>
+<p>Digital forensics experts use Kali for evidence collection and analysis after cyber incidents.</p></div>
+<div class="card"><span class="icon">🎓</span><h3>Students &amp; Learners</h3>
+<p>Cybersecurity students use Kali to practice ethical hacking in lab environments.</p></div>
+<div class="card"><span class="icon">🏢</span><h3>Security Teams</h3>
+<p>Corporate security teams use Kali for internal security audits and red team exercises.</p></div>
+</div>
+</div>
+
+<!-- S4: How to Install -->
+<div class="slide" id="s4">
+<h2>💿 How to Get Started with Kali</h2>
+<div class="cards c2">
+<div class="card"><span class="icon">🖥️</span><h3>Virtual Machine (Recommended)</h3>
+<p>Best for beginners! Install VirtualBox or VMware, then download the Kali VM image. No risk to your main OS. Easy to reset and experiment.</p></div>
+<div class="card"><span class="icon">💻</span><h3>Dual Boot</h3>
+<p>Install Kali alongside your existing OS (Windows/Mac). More performance than VM but requires disk partitioning. Good for intermediate users.</p></div>
+<div class="card"><span class="icon">🔌</span><h3>Live USB Boot</h3>
+<p>Boot Kali directly from a USB drive without installing. Great for testing and portable usage. No changes to your hard drive.</p></div>
+<div class="card"><span class="icon">🌐</span><h3>WSL (Windows)</h3>
+<p>Run Kali inside Windows Subsystem for Linux. Command line only, no GUI tools. Quick setup for Windows users.</p></div>
+</div>
+<p style="margin-top:12px">🔗 Download from: <strong style="color:var(--cyan)">kali.org/get-kali</strong></p>
+</div>
+
+<!-- S5: Kali Desktop Overview -->
+<div class="slide" id="s5">
+<h2>🖥️ Kali Linux Interface</h2>
+<div class="cards c2">
+<div class="card"><span class="icon">🎨</span><h3>Desktop Environment</h3>
+<p>Kali uses <strong>XFCE</strong> by default — lightweight, fast, and clean. You can also choose GNOME or KDE. The dark theme is iconic!</p></div>
+<div class="card"><span class="icon">📂</span><h3>File Manager</h3>
+<p>Thunar file manager for browsing files. But real hackers prefer the <strong>terminal</strong> — that's where the magic happens!</p></div>
+<div class="card"><span class="icon">🔧</span><h3>Applications Menu</h3>
+<p>All security tools are organized in categories: Information Gathering, Vulnerability Analysis, Web Apps, Exploitation, Sniffing, and more.</p></div>
+<div class="card"><span class="icon">💀</span><h3>Terminal</h3>
+<p>The most important tool! Every hacker lives in the terminal. Learn commands and you'll control everything from here.</p></div>
+</div>
+</div>
+
+<!-- S6: Basic Navigation Commands -->
+<div class="slide" id="s6">
+<h2>📂 Basic Navigation Commands</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Print current directory (where am I?)</span>
+<span class="prompt">┌──(kali㉿kali)-[~]
+└─$ </span><span class="cmd">pwd</span>
+<span class="output">/home/kali</span>
+
+<span class="comment"># List files and folders</span>
+<span class="prompt">┌──(kali㉿kali)-[~]
+└─$ </span><span class="cmd">ls</span>            <span class="comment"># simple list</span>
+<span class="prompt">└─$ </span><span class="cmd">ls -la</span>        <span class="comment"># detailed list with hidden files</span>
+<span class="prompt">└─$ </span><span class="cmd">ls -lh</span>        <span class="comment"># human-readable file sizes</span>
+
+<span class="comment"># Change directory</span>
+<span class="prompt">└─$ </span><span class="cmd">cd Desktop</span>    <span class="comment"># go to Desktop folder</span>
+<span class="prompt">└─$ </span><span class="cmd">cd ..</span>         <span class="comment"># go back one level</span>
+<span class="prompt">└─$ </span><span class="cmd">cd ~</span>          <span class="comment"># go to home directory</span>
+<span class="prompt">└─$ </span><span class="cmd">cd /</span>          <span class="comment"># go to root directory</span>
+
+<span class="comment"># Create and remove directories</span>
+<span class="prompt">└─$ </span><span class="cmd">mkdir myproject</span>       <span class="comment"># create a folder</span>
+<span class="prompt">└─$ </span><span class="cmd">mkdir -p a/b/c</span>        <span class="comment"># create nested folders</span>
+<span class="prompt">└─$ </span><span class="cmd">rmdir myproject</span>       <span class="comment"># remove empty folder</span></div>
+</div>
+</div>
+
+<!-- S7: File Operations -->
+<div class="slide" id="s7">
+<h2>📄 File Operations</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Create files</span>
+<span class="prompt">└─$ </span><span class="cmd">touch myfile.txt</span>          <span class="comment"># create empty file</span>
+<span class="prompt">└─$ </span><span class="cmd">echo "Hello" > file.txt</span>    <span class="comment"># create file with text</span>
+<span class="prompt">└─$ </span><span class="cmd">nano myfile.txt</span>            <span class="comment"># open file in nano editor</span>
+
+<span class="comment"># View file contents</span>
+<span class="prompt">└─$ </span><span class="cmd">cat file.txt</span>       <span class="comment"># show entire file</span>
+<span class="prompt">└─$ </span><span class="cmd">head -5 file.txt</span>   <span class="comment"># show first 5 lines</span>
+<span class="prompt">└─$ </span><span class="cmd">tail -5 file.txt</span>   <span class="comment"># show last 5 lines</span>
+<span class="prompt">└─$ </span><span class="cmd">less file.txt</span>      <span class="comment"># scroll through file (press q to quit)</span>
+
+<span class="comment"># Copy, Move, Rename, Delete</span>
+<span class="prompt">└─$ </span><span class="cmd">cp file.txt backup.txt</span>        <span class="comment"># copy file</span>
+<span class="prompt">└─$ </span><span class="cmd">cp -r folder1 folder2</span>          <span class="comment"># copy folder recursively</span>
+<span class="prompt">└─$ </span><span class="cmd">mv file.txt newname.txt</span>        <span class="comment"># rename file</span>
+<span class="prompt">└─$ </span><span class="cmd">mv file.txt /home/kali/Desktop</span> <span class="comment"># move file</span>
+<span class="prompt">└─$ </span><span class="cmd">rm file.txt</span>                    <span class="comment"># delete file</span>
+<span class="prompt">└─$ </span><span class="cmd">rm -rf folder</span>                  <span class="comment"># delete folder (careful!)</span></div>
+</div>
+</div>
+
+<!-- S8: User & Password Commands -->
+<div class="slide" id="s8">
+<h2>👤 User &amp; Password Commands</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Who am I?</span>
+<span class="prompt">└─$ </span><span class="cmd">whoami</span>            <span class="comment"># shows current username</span>
+<span class="output">kali</span>
+<span class="prompt">└─$ </span><span class="cmd">id</span>                <span class="comment"># shows user ID, group ID, and groups</span>
+
+<span class="comment"># Switch users</span>
+<span class="prompt">└─$ </span><span class="cmd">su root</span>           <span class="comment"># switch to root user (needs password)</span>
+<span class="prompt">└─$ </span><span class="cmd">su - john</span>         <span class="comment"># switch to user "john"</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo su</span>           <span class="comment"># become root using sudo</span>
+<span class="prompt">└─$ </span><span class="cmd">exit</span>              <span class="comment"># go back to previous user</span>
+
+<span class="comment"># Run commands as root</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt update</span>   <span class="comment"># run single command as root</span>
+
+<span class="comment"># Change password</span>
+<span class="prompt">└─$ </span><span class="cmd">passwd</span>            <span class="comment"># change YOUR password</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo passwd john</span>  <span class="comment"># change another user's password (need root)</span>
+
+<span class="comment"># Add / Delete users</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo adduser john</span>       <span class="comment"># create new user "john"</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo deluser john</span>       <span class="comment"># delete user "john"</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo usermod -aG sudo john</span> <span class="comment"># give john sudo access</span></div>
+</div>
+</div>
+
+<!-- S9: System Information -->
+<div class="slide" id="s9">
+<h2>⚙️ System Information Commands</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># System info</span>
+<span class="prompt">└─$ </span><span class="cmd">uname -a</span>          <span class="comment"># full system info (kernel, architecture)</span>
+<span class="prompt">└─$ </span><span class="cmd">hostname</span>          <span class="comment"># show computer name</span>
+<span class="prompt">└─$ </span><span class="cmd">uptime</span>            <span class="comment"># how long system has been running</span>
+<span class="prompt">└─$ </span><span class="cmd">date</span>              <span class="comment"># current date and time</span>
+
+<span class="comment"># Disk & Memory</span>
+<span class="prompt">└─$ </span><span class="cmd">df -h</span>             <span class="comment"># disk space usage (human readable)</span>
+<span class="prompt">└─$ </span><span class="cmd">free -h</span>           <span class="comment"># RAM usage</span>
+<span class="prompt">└─$ </span><span class="cmd">du -sh folder/</span>    <span class="comment"># folder size</span>
+
+<span class="comment"># Process management</span>
+<span class="prompt">└─$ </span><span class="cmd">top</span>               <span class="comment"># live process monitor (press q to quit)</span>
+<span class="prompt">└─$ </span><span class="cmd">htop</span>              <span class="comment"># better process monitor (colorful)</span>
+<span class="prompt">└─$ </span><span class="cmd">ps aux</span>            <span class="comment"># list all running processes</span>
+<span class="prompt">└─$ </span><span class="cmd">kill 1234</span>         <span class="comment"># kill process by PID</span>
+<span class="prompt">└─$ </span><span class="cmd">killall firefox</span>   <span class="comment"># kill process by name</span></div>
+</div>
+</div>
+
+<!-- S10: Permissions -->
+<div class="slide" id="s10">
+<h2>🔐 File Permissions</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># View permissions</span>
+<span class="prompt">└─$ </span><span class="cmd">ls -la</span>
+<span class="output">-rwxr-xr-- 1 kali kali 4096 Apr 10 script.sh</span>
+<span class="comment"># r=read(4) w=write(2) x=execute(1)</span>
+<span class="comment"># Owner | Group | Others</span>
+
+<span class="comment"># Change permissions</span>
+<span class="prompt">└─$ </span><span class="cmd">chmod 755 script.sh</span>    <span class="comment"># rwx for owner, rx for group & others</span>
+<span class="prompt">└─$ </span><span class="cmd">chmod +x script.sh</span>     <span class="comment"># add execute permission for everyone</span>
+<span class="prompt">└─$ </span><span class="cmd">chmod 644 file.txt</span>     <span class="comment"># rw for owner, read-only for others</span>
+
+<span class="comment"># Change ownership</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo chown root file.txt</span>       <span class="comment"># change owner to root</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo chown kali:kali file.txt</span>  <span class="comment"># change owner and group</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo chown -R kali folder/</span>     <span class="comment"># change ownership recursively</span></div>
+</div>
+<p style="margin-top:12px">💡 <strong>Quick Reference:</strong> 7=rwx | 6=rw | 5=rx | 4=r | 0=none</p>
+</div>
+
+<!-- S11: Network Commands -->
+<div class="slide" id="s11">
+<h2>🌐 Network Commands</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Check your IP address</span>
+<span class="prompt">└─$ </span><span class="cmd">ip a</span>              <span class="comment"># show all network interfaces & IPs</span>
+<span class="prompt">└─$ </span><span class="cmd">ifconfig</span>          <span class="comment"># same (older command)</span>
+<span class="prompt">└─$ </span><span class="cmd">hostname -I</span>       <span class="comment"># quick — just show your IP</span>
+
+<span class="comment"># Test connectivity</span>
+<span class="prompt">└─$ </span><span class="cmd">ping google.com</span>         <span class="comment"># check if you can reach a host</span>
+<span class="prompt">└─$ </span><span class="cmd">ping -c 4 google.com</span>    <span class="comment"># send only 4 pings</span>
+
+<span class="comment"># Network connections</span>
+<span class="prompt">└─$ </span><span class="cmd">ss -tulnp</span>        <span class="comment"># show open ports & listening services</span>
+<span class="prompt">└─$ </span><span class="cmd">netstat -tulnp</span>    <span class="comment"># same (older command)</span>
+
+<span class="comment"># DNS lookup</span>
+<span class="prompt">└─$ </span><span class="cmd">nslookup google.com</span>     <span class="comment"># find IP of a domain</span>
+<span class="prompt">└─$ </span><span class="cmd">dig google.com</span>          <span class="comment"># detailed DNS info</span>
+
+<span class="comment"># Download files</span>
+<span class="prompt">└─$ </span><span class="cmd">wget https://example.com/file.zip</span>  <span class="comment"># download a file</span>
+<span class="prompt">└─$ </span><span class="cmd">curl https://example.com</span>          <span class="comment"># fetch web content</span></div>
+</div>
+</div>
+
+<!-- S12: Package Management -->
+<div class="slide" id="s12">
+<h2>📦 Package Management &amp; Updates</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Update & Upgrade Kali (do this regularly!)</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt update</span>          <span class="comment"># refresh package lists</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt upgrade -y</span>       <span class="comment"># upgrade all installed packages</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt full-upgrade -y</span>  <span class="comment"># full system upgrade</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt dist-upgrade</span>     <span class="comment"># upgrade the distribution</span>
+
+<span class="comment"># Install & Remove packages</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt install nmap</span>     <span class="comment"># install a package</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt remove nmap</span>      <span class="comment"># remove a package</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt purge nmap</span>       <span class="comment"># remove + delete config files</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo apt autoremove</span>       <span class="comment"># remove unused dependencies</span>
+
+<span class="comment"># Search for packages</span>
+<span class="prompt">└─$ </span><span class="cmd">apt search wireshark</span>      <span class="comment"># find a package</span>
+<span class="prompt">└─$ </span><span class="cmd">apt show nmap</span>             <span class="comment"># show package details</span>
+<span class="prompt">└─$ </span><span class="cmd">dpkg -l | grep nmap</span>       <span class="comment"># check if package is installed</span></div>
+</div>
+</div>
+
+<!-- S13: Search & Find -->
+<div class="slide" id="s13">
+<h2>🔍 Search &amp; Find Commands</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Find files</span>
+<span class="prompt">└─$ </span><span class="cmd">find / -name "passwords.txt"</span>     <span class="comment"># search entire system</span>
+<span class="prompt">└─$ </span><span class="cmd">find /home -name "*.txt"</span>          <span class="comment"># find all .txt files in /home</span>
+<span class="prompt">└─$ </span><span class="cmd">find . -type f -size +10M</span>         <span class="comment"># find files larger than 10MB</span>
+<span class="prompt">└─$ </span><span class="cmd">locate passwords.txt</span>              <span class="comment"># fast search (uses database)</span>
+
+<span class="comment"># Search inside files</span>
+<span class="prompt">└─$ </span><span class="cmd">grep "password" file.txt</span>         <span class="comment"># search for text in a file</span>
+<span class="prompt">└─$ </span><span class="cmd">grep -r "admin" /var/log/</span>        <span class="comment"># search recursively in folder</span>
+<span class="prompt">└─$ </span><span class="cmd">grep -i "error" log.txt</span>          <span class="comment"># case-insensitive search</span>
+<span class="prompt">└─$ </span><span class="cmd">grep -n "root" /etc/passwd</span>       <span class="comment"># show line numbers</span>
+
+<span class="comment"># Command history</span>
+<span class="prompt">└─$ </span><span class="cmd">history</span>               <span class="comment"># show all previous commands</span>
+<span class="prompt">└─$ </span><span class="cmd">history | grep nmap</span>   <span class="comment"># find specific commands in history</span>
+<span class="prompt">└─$ </span><span class="cmd">!42</span>                   <span class="comment"># re-run command #42 from history</span></div>
+</div>
+</div>
+
+<!-- S14: Top Kali Tools -->
+<div class="slide" id="s14">
+<h2>🔧 Top Kali Linux Tools</h2>
+<div class="cards c4">
+<div class="card"><span class="icon">🔍</span><h3>Nmap</h3>
+<p>Network scanner — discover hosts, open ports, services, and OS detection. <strong>The #1 recon tool.</strong></p></div>
+<div class="card"><span class="icon">💣</span><h3>Metasploit</h3>
+<p>Exploitation framework — test vulnerabilities with ready-made exploits. Most powerful hacking tool!</p></div>
+<div class="card"><span class="icon">🌐</span><h3>Burp Suite</h3>
+<p>Web app security tool — intercept, modify, and analyze HTTP requests. Essential for web pentest.</p></div>
+<div class="card"><span class="icon">🦈</span><h3>Wireshark</h3>
+<p>Network packet analyzer — capture and inspect live traffic. See exactly what's flowing through the network.</p></div>
+<div class="card"><span class="icon">🔓</span><h3>John the Ripper</h3>
+<p>Password cracker — cracks password hashes using wordlists and brute force. Supports many hash types.</p></div>
+<div class="card"><span class="icon">💧</span><h3>Hydra</h3>
+<p>Online brute-forcer — attacks login forms for SSH, FTP, HTTP, and more. Very fast parallel login cracker.</p></div>
+<div class="card"><span class="icon">📡</span><h3>Aircrack-ng</h3>
+<p>WiFi security tool — capture handshakes, crack WiFi passwords, and audit wireless networks.</p></div>
+<div class="card"><span class="icon">💉</span><h3>SQLMap</h3>
+<p>SQL injection tool — automatically finds and exploits SQL injection vulnerabilities in websites.</p></div>
+</div>
+</div>
+
+<!-- S15: Using Tools - Examples -->
+<div class="slide" id="s15">
+<h2>💻 Using Tools — Quick Examples</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Nmap — Scan a target</span>
+<span class="prompt">└─$ </span><span class="cmd">nmap 192.168.1.1</span>             <span class="comment"># basic port scan</span>
+<span class="prompt">└─$ </span><span class="cmd">nmap -sV 192.168.1.1</span>          <span class="comment"># detect service versions</span>
+<span class="prompt">└─$ </span><span class="cmd">nmap -A 192.168.1.0/24</span>        <span class="comment"># aggressive scan entire network</span>
+
+<span class="comment"># Hydra — Brute force SSH login</span>
+<span class="prompt">└─$ </span><span class="cmd">hydra -l admin -P wordlist.txt ssh://192.168.1.1</span>
+
+<span class="comment"># Nikto — Web server scanner</span>
+<span class="prompt">└─$ </span><span class="cmd">nikto -h http://target.com</span>
+
+<span class="comment"># Gobuster — Directory brute force</span>
+<span class="prompt">└─$ </span><span class="cmd">gobuster dir -u http://target.com -w /usr/share/wordlists/dirb/common.txt</span>
+
+<span class="comment"># SQLMap — Test for SQL injection</span>
+<span class="prompt">└─$ </span><span class="cmd">sqlmap -u "http://target.com/page?id=1" --dbs</span>
+
+<span class="comment"># Hashcat — Crack password hashes</span>
+<span class="prompt">└─$ </span><span class="cmd">hashcat -m 0 hash.txt /usr/share/wordlists/rockyou.txt</span></div>
+</div>
+<p style="margin-top:10px">⚠️ <strong>Always use these tools only with permission — only on your own lab or authorized targets!</strong></p>
+</div>
+
+<!-- S16: More Useful Tools -->
+<div class="slide" id="s16">
+<h2>🛠️ More Essential Kali Tools</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🕸️</span><h3>Nikto</h3>
+<p>Web server vulnerability scanner. Checks for outdated software, dangerous files, and misconfigurations.</p></div>
+<div class="card"><span class="icon">📁</span><h3>Gobuster / Dirb</h3>
+<p>Directory brute-forcing tools. Finds hidden pages and files on web servers using wordlists.</p></div>
+<div class="card"><span class="icon">🔐</span><h3>Hashcat</h3>
+<p>Advanced password recovery tool. Uses GPU acceleration for extremely fast hash cracking.</p></div>
+<div class="card"><span class="icon">🕵️</span><h3>theHarvester</h3>
+<p>OSINT tool for gathering emails, subdomains, and names from public sources. Great for recon!</p></div>
+<div class="card"><span class="icon">📡</span><h3>Responder</h3>
+<p>Network poisoner — captures NTLM hashes on local networks. Used in internal pentests.</p></div>
+<div class="card"><span class="icon">🐍</span><h3>Impacket</h3>
+<p>Python library for network protocols. Essential for Active Directory attacks and credential harvesting.</p></div>
+</div>
+</div>
+
+<!-- S17: Wordlists & Important Paths -->
+<div class="slide" id="s17">
+<h2>📂 Important Files &amp; Wordlists</h2>
+<div class="terminal">
+<div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span>kali@kali: ~</span></div>
+<div class="terminal-body"><span class="comment"># Important system files</span>
+<span class="prompt">└─$ </span><span class="cmd">cat /etc/passwd</span>       <span class="comment"># list of all users on the system</span>
+<span class="prompt">└─$ </span><span class="cmd">cat /etc/shadow</span>       <span class="comment"># password hashes (need root)</span>
+<span class="prompt">└─$ </span><span class="cmd">cat /etc/hosts</span>        <span class="comment"># local DNS mappings</span>
+<span class="prompt">└─$ </span><span class="cmd">cat /etc/resolv.conf</span>  <span class="comment"># DNS server settings</span>
+
+<span class="comment"># Pre-installed Wordlists (for password cracking)</span>
+<span class="prompt">└─$ </span><span class="cmd">ls /usr/share/wordlists/</span>
+<span class="output">rockyou.txt.gz  dirb/  dirbuster/  wfuzz/  fasttrack.txt</span>
+
+<span class="comment"># Unzip rockyou (most famous wordlist — 14 million passwords!)</span>
+<span class="prompt">└─$ </span><span class="cmd">sudo gzip -d /usr/share/wordlists/rockyou.txt.gz</span>
+
+<span class="comment"># Kali tools location</span>
+<span class="prompt">└─$ </span><span class="cmd">ls /usr/share/</span>        <span class="comment"># most tools store data here</span>
+<span class="prompt">└─$ </span><span class="cmd">which nmap</span>            <span class="comment"># find where a tool is installed</span></div>
+</div>
+</div>
+
+<!-- S18: Tips for Beginners -->
+<div class="slide" id="s18">
+<h2>💡 Tips for Beginners</h2>
+<div class="cards c3">
+<div class="card"><span class="icon">🧪</span><h3>Practice in Labs</h3>
+<p>Never test on real systems! Use practice platforms: <strong>TryHackMe, HackTheBox, VulnHub</strong> — all free to start.</p></div>
+<div class="card"><span class="icon">📖</span><h3>Learn the Man Pages</h3>
+<p>Type <strong>man nmap</strong> or <strong>nmap --help</strong> to read the manual for any command. The answer is always there!</p></div>
+<div class="card"><span class="icon">⌨️</span><h3>Master the Terminal</h3>
+<p>Spend time in the terminal every day. Use <strong>Tab</strong> for auto-complete, <strong>↑↓</strong> for history, and <strong>Ctrl+C</strong> to stop.</p></div>
+<div class="card"><span class="icon">📝</span><h3>Take Notes</h3>
+<p>Document everything you learn. Use tools like <strong>CherryTree, Obsidian, or Notion</strong> to keep organized notes.</p></div>
+<div class="card"><span class="icon">🔄</span><h3>Update Regularly</h3>
+<p>Run <strong>sudo apt update && sudo apt upgrade</strong> often. Outdated tools can have bugs and missing features.</p></div>
+<div class="card"><span class="icon">⚖️</span><h3>Stay Legal</h3>
+<p>Only hack systems you own or have written permission to test. Unauthorized hacking is a serious crime!</p></div>
+</div>
+</div>
+
+<!-- S19: Final Slide -->
+<div class="slide" id="s19">
+<img class="logo-title" src="sidebar-td-logo.svg" alt="TuteDude" style="margin-bottom:24px">
+<div class="final-text glitch" data-text="KEEP LEARNING KEEP HACKING" style="margin-bottom:20px">
+👉 KEEP LEARNING KEEP HACKING 👈
+</div>
+<p style="font-size:1.05rem;color:var(--muted);margin-bottom:18px">Every expert was once a beginner — master the terminal, master the world! 🐉</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px">
+<span class="tag">🐧 Kali Linux</span>
+<span class="tag">🔍 Recon</span>
+<span class="tag">💣 Exploit</span>
+<span class="tag">🔐 Crack</span>
+<span class="tag">🛡️ Defend</span>
+<span class="tag">📚 Learn</span>
+</div>
+<p style="font-size:.85rem;color:var(--muted)">Made with 💙 by <strong style="color:var(--kali)">TuteDude</strong> × <strong style="color:var(--cyan)">CyberTechAjju</strong></p>
+</div>
+
+</div><!-- /deck -->
+
+<nav id="nav">
+<button id="prevBtn" onclick="changeSlide(-1)">◀ Prev</button>
+<span id="counter">1 / 1</span>
+<button id="nextBtn" onclick="changeSlide(1)">Next ▶</button>
+</nav>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+let cur=0;const total=slides.length;
+function showSlide(n){
+slides.forEach(s=>{s.classList.remove('active')});
+slides[n].classList.add('active');
+document.getElementById('counter').textContent=`${n+1} / ${total}`;
+document.getElementById('progress').style.width=`${((n+1)/total)*100}%`;
+}
+function changeSlide(d){const n=cur+d;if(n>=0&&n<total){cur=n;showSlide(cur)}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')changeSlide(1);if(e.key==='ArrowLeft')changeSlide(-1)});
+showSlide(0);
+</script>
+</body>
+</html>

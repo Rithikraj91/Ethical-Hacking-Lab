@@ -1,0 +1,47 @@
+GITLEAKS QUICK REFERENCE GUIDE
+==============================
+Here are the top 5 commands to use Gitleaks for finding secrets, passwords, and API keys.
+
+1. THE STANDARD SCAN (Scan current repository)
+----------------------------------------------
+Use this when you are already inside the target repository folder. It scans the entire commit history.
+Step: Navigate to your repository folder and run the command.
+Example Command:
+gitleaks detect -v
+
+
+2. THE PATH SCAN (Scan a repository from outside)
+-------------------------------------------------
+Use this when you want to scan a repository located in another folder without navigating into it.
+Step: Specify the absolute or relative path to the target folder using the '-s' (source) flag.
+Example Command:
+gitleaks detect -v -s /home/kali/targets/target-repo
+
+
+3. THE REPORT GENERATOR (Save results to a file)
+------------------------------------------------
+Use this to save the scan results into a JSON or CSV file for bug bounty proof or easy reading.
+Step: Use the '-f' (format) and '-r' (report) flags to specify the output format and filename.
+Example Command:
+gitleaks detect -v -s ./target-repo -f json -r gitleaks_report.json
+
+
+4. THE NON-GIT FOLDER SCAN (Scan decompiled code or extracted ZIPs)
+-------------------------------------------------------------------
+Use this when the target folder does NOT have a '.git' directory (e.g., extracted source code, decompiled APKs).
+Step: Add the '--no-git' flag so Gitleaks knows not to look for git history.
+Example Command:
+gitleaks detect --no-git -v -s /path/to/extracted-code
+
+
+5. THE SHALLOW CLONE TRICK (Fast scan for remote repositories)
+--------------------------------------------------------------
+Use this to quickly scan a GitHub/GitLab repository without downloading its massive commit history.
+Step 1: Clone only the latest commit using '--depth 1'.
+Step 2: Scan the cloned folder using the '--no-git' flag.
+Example Commands:
+git clone --depth 1 https://github.com/target/repo.git
+gitleaks detect --no-git -v -s ./repo
+
+==============================
+Pro-Tip: Always use the '-v' (verbose) flag to see the exact file, line number, and the leaked secret directly in your terminal!

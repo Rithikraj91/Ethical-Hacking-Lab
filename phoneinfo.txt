@@ -1,0 +1,9 @@
+curl -sSL https://raw.githubusercontent.com/sundowndev/phoneinfoga/master/support/scripts/install | bash
+
+sudo mv ./phoneinfoga /usr/local/bin/phoneinfoga
+
+phoneinfoga version
+
+phoneinfoga scan -n "+918570818694"
+
+phoneinfoga serve -p 8080

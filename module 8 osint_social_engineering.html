@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 8 — OSINT & Social Engineering | TuteDude Ethical Hacking</title>
+<meta name="description" content="Master OSINT and Social Engineering from absolute basics to advanced techniques. Learn reconnaissance, Google Dorking, Shodan, Maltego, and real-world case studies.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════
+   DESIGN TOKENS
+═══════════════════════════ */
+:root {
+  --bg:        #fafbf8;
+  --bg2:       #f3f5ef;
+  --bg3:       #edf0e8;
+  --surface:   #ffffff;
+  --surface2:  #f8faf5;
+  --surface3:  #f0f3ec;
+  --border:    rgba(55,85,35,.1);
+  --border-h:  rgba(55,85,35,.22);
+
+  --green:     #2a7d1f;
+  --green-l:   #3a9e2e;
+  --green-d:   #1d5e14;
+  --green-s:   rgba(42,125,31,.06);
+  --green-m:   rgba(42,125,31,.13);
+  --green-glow: rgba(42,125,31,.25);
+
+  --red:       #dc3545;
+  --red-s:     rgba(220,53,69,.06);
+  --red-m:     rgba(220,53,69,.14);
+  --orange:    #e67e22;
+  --orange-s:  rgba(230,126,34,.06);
+  --orange-m:  rgba(230,126,34,.14);
+  --blue:      #2980b9;
+  --blue-s:    rgba(41,128,185,.06);
+  --blue-m:    rgba(41,128,185,.14);
+  --yellow:    #c19a1a;
+  --yellow-s:  rgba(193,154,26,.06);
+  --yellow-m:  rgba(193,154,26,.14);
+  --purple:    #8e44ad;
+  --purple-s:  rgba(142,68,173,.06);
+  --purple-m:  rgba(142,68,173,.14);
+  --teal:      #16a085;
+  --teal-s:    rgba(22,160,133,.06);
+  --teal-m:    rgba(22,160,133,.14);
+
+  --text:      #1a2e0e;
+  --text2:     #2d4a1c;
+  --text3:     #3d5e2a;
+  --muted:     #64805a;
+  --muted2:    #8a9e80;
+
+  --shadow-xs: 0 1px 3px rgba(10,30,5,.04);
+  --shadow:    0 2px 10px rgba(10,30,5,.06);
+  --shadow-m:  0 4px 20px rgba(10,30,5,.08);
+  --shadow-l:  0 8px 32px rgba(10,30,5,.1);
+  --shadow-xl: 0 16px 48px rgba(10,30,5,.12);
+
+  --mono:  'JetBrains Mono', monospace;
+  --sans:  'Inter', -apple-system, sans-serif;
+  --head:  'Outfit', sans-serif;
+
+  --radius:    12px;
+  --radius-l:  18px;
+  --radius-xl: 24px;
+  --ease:      cubic-bezier(.4,0,.2,1);
+  --ease-b:    cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ═══════════════════════════
+   DARK MODE
+═══════════════════════════ */
+[data-theme="dark"] {
+  --bg:        #0f1a0a;
+  --bg2:       #162210;
+  --bg3:       #1c2b16;
+  --surface:   #1e2d16;
+  --surface2:  #24351c;
+  --surface3:  #2a3d22;
+  --border:    rgba(120,180,90,.12);
+  --border-h:  rgba(120,180,90,.25);
+  --text:      #e8f0e2;
+  --text2:     #c8dabe;
+  --text3:     #a8c09a;
+  --muted:     #7fa472;
+  --muted2:    #5a7e4e;
+  --shadow-xs: 0 1px 3px rgba(0,0,0,.2);
+  --shadow:    0 2px 10px rgba(0,0,0,.25);
+  --shadow-m:  0 4px 20px rgba(0,0,0,.3);
+  --shadow-l:  0 8px 32px rgba(0,0,0,.35);
+  --shadow-xl: 0 16px 48px rgba(0,0,0,.4);
+}
+
+/* ═══════════════════════════
+   RESET & BASE
+═══════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:72px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background .4s var(--ease), color .4s var(--ease);
+}
+
+::selection {
+  background: rgba(42,125,31,.2);
+  color: var(--green-d);
+}
+[data-theme="dark"] ::selection {
+  background: rgba(58,158,46,.3);
+  color: #fff;
+}
+
+/* Subtle dot pattern background */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: radial-gradient(circle, rgba(42,125,31,.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events:none; z-index:0;
+  transition: opacity .4s;
+}
+[data-theme="dark"] body::before {
+  background-image: radial-gradient(circle, rgba(58,158,46,.06) 1px, transparent 1px);
+}
+
+/* ═══════════════════════════
+   READING PROGRESS BAR
+═══════════════════════════ */
+.progress-bar {
+  position: fixed; top:0; left:0; z-index:9999;
+  height: 3px; width:0%;
+  background: linear-gradient(90deg, var(--green-l), var(--teal), var(--blue));
+  transition: width .15s linear;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px var(--green-glow);
+}
+
+/* ═══════════════════════════
+   SCROLL TO TOP
+═══════════════════════════ */
+.scroll-top {
+  position:fixed; bottom:28px; right:28px; z-index:500;
+  width:44px; height:44px;
+  background: var(--green);
+  color:#fff; border:none; border-radius:50%;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+  box-shadow: var(--shadow-m);
+  opacity:0; transform:translateY(20px);
+  transition: all .35s var(--ease);
+  pointer-events:none;
+}
+.scroll-top.show {
+  opacity:1; transform:translateY(0);
+  pointer-events:auto;
+}
+.scroll-top:hover {
+  background: var(--green-d);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-l);
+}
+
+/* ═══════════════════════════
+   MR ROBOT NOTICE BANNER
+═══════════════════════════ */
+.mr-robot-banner {
+  position: relative; z-index:10;
+  background: linear-gradient(135deg, #0d1f05 0%, #1a3a0a 60%, #0f2808 100%);
+  border-bottom: 2px solid rgba(58,158,46,.35);
+  overflow: hidden;
+}
+.mr-robot-banner::before {
+  content:'';
+  position:absolute; inset:0;
+  background: repeating-linear-gradient(
+    90deg, transparent 0, transparent 3px,
+    rgba(58,158,46,.04) 3px, rgba(58,158,46,.04) 4px
+  );
+  animation: scanline 10s linear infinite;
+}
+@keyframes scanline {
+  0% { transform:translateX(0); }
+  100% { transform:translateX(4px); }
+}
+.mrb-inner {
+  display:flex; align-items:center; gap:18px;
+  padding: 16px 40px;
+  position:relative; z-index:1;
+}
+.mrb-icon { font-size:30px; flex-shrink:0; animation: pulse 2.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.95)} }
+.mrb-text {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #7fff60;
+  line-height: 1.65;
+}
+.mrb-text strong {
+  color: #b9ff8a;
+  font-size: 14px;
+  display:block;
+  margin-bottom:3px;
+  letter-spacing:.04em;
+}
+.mrb-tag {
+  font-family: var(--mono);
+  font-size:10px; letter-spacing:.16em;
+  color: rgba(127,255,96,.35);
+  position:absolute; right:40px; top:50%; transform:translateY(-50%);
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ═══════════════════════════
+   HEADER
+═══════════════════════════ */
+.header {
+  position:sticky; top:0; z-index:200;
+  background: rgba(250,251,248,.85);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 60px;
+  display:flex; align-items:center; justify-content:space-between;
+  transition: background .4s, border-color .4s;
+}
+[data-theme="dark"] .header {
+  background: rgba(15,26,10,.88);
+}
+.h-left { display:flex; align-items:center; gap:14px; }
+.mod-tag {
+  font-family: var(--mono);
+  font-size:11px; letter-spacing:.1em; font-weight:600;
+  color: var(--green);
+  background: var(--green-s);
+  border: 1px solid var(--green-m);
+  border-radius:8px; padding:5px 13px;
+}
+.h-title {
+  font-size:14px; font-weight:700;
+  color:var(--text2);
+  font-family:var(--head);
+  letter-spacing:-.01em;
+}
+.h-right { display:flex; align-items:center; gap:14px; }
+.h-logo img { height:32px; }
+.h-logo-fb {
+  font-family:var(--head);
+  font-size:17px; font-weight:800;
+  color:var(--green);
+}
+
+/* Dark Mode Toggle */
+.theme-toggle {
+  width:40px; height:40px;
+  border-radius:10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px;
+  transition: all .3s var(--ease);
+}
+.theme-toggle:hover {
+  border-color: var(--green-m);
+  background: var(--green-s);
+  transform: rotate(15deg);
+}
+
+/* ═══════════════════════════
+   HERO
+═══════════════════════════ */
+.hero {
+  position:relative; z-index:1;
+  padding: 72px 40px 56px;
+  background: linear-gradient(180deg, rgba(42,125,31,.04) 0%, transparent 60%);
+  border-bottom: 1px solid var(--border);
+  overflow:hidden;
+}
+.hero::after {
+  content: "> INITIALIZING MODULE 08_";
+  position:absolute; bottom:18px; right:40px;
+  font-family: var(--mono);
+  font-size:11px; color: rgba(42,125,31,.2);
+  letter-spacing:.08em;
+  animation: blink 1.2s infinite;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--green-s); border:1px solid var(--green-m);
+  border-radius:100px; padding:6px 20px;
+  font-family:var(--mono); font-size:11px;
+  letter-spacing:.08em; color:var(--green); font-weight:600;
+  margin-bottom:22px;
+}
+.hero h1 {
+  font-family: var(--head);
+  font-size: clamp(36px,5vw,66px);
+  font-weight:900; line-height:1.08;
+  letter-spacing:-.035em;
+  margin-bottom:16px;
+  color: var(--text);
+}
+.hero h1 em { color:var(--green); font-style:normal; }
+.hero h1 span { color:var(--red); }
+.hero-sub {
+  font-size:17px; color:var(--muted);
+  max-width:620px; margin-bottom:30px;
+  line-height:1.7; font-weight:400;
+}
+
+.parts-row { display:flex; gap:10px; flex-wrap:wrap; }
+.part-chip {
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius); padding:10px 18px;
+  font-size:13.5px; font-weight:600;
+  box-shadow:var(--shadow-xs);
+  cursor:pointer; text-decoration:none; color:var(--text2);
+  transition:all .3s var(--ease);
+}
+.part-chip:hover {
+  border-color:var(--green-m);
+  background:var(--green-s);
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-m);
+}
+.part-chip .pn {
+  width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(135deg,var(--green-l),var(--green));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════
+   NAV SIDEBAR (Table of Contents)
+═══════════════════════════ */
+.toc-toggle {
+  position: fixed; left:16px; top:50%; z-index:300;
+  transform:translateY(-50%);
+  width:36px; height:36px; border-radius:10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px;
+  transition: all .3s;
+}
+.toc-toggle:hover { background:var(--green-s); border-color:var(--green-m); }
+
+.toc-panel {
+  position:fixed; left:-300px; top:0; bottom:0; z-index:400;
+  width:280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  padding: 80px 20px 30px;
+  overflow-y:auto;
+  transition: left .4s var(--ease);
+}
+.toc-panel.open { left:0; }
+.toc-close {
+  position:absolute; top:20px; right:16px;
+  width:30px; height:30px; border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center;
+  transition: all .2s;
+}
+.toc-close:hover { background:var(--red-s); border-color:var(--red-m); }
+.toc-title {
+  font-family:var(--head);
+  font-size:15px; font-weight:800;
+  color:var(--text); margin-bottom:16px;
+  letter-spacing:-.02em;
+}
+.toc-list { list-style:none; }
+.toc-list li { margin-bottom:4px; }
+.toc-list a {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:8px;
+  font-size:13px; color:var(--muted);
+  text-decoration:none; font-weight:500;
+  transition: all .2s;
+}
+.toc-list a:hover, .toc-list a.active {
+  background:var(--green-s);
+  color:var(--green);
+}
+.toc-list a .toc-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--muted2); flex-shrink:0;
+  transition: background .2s;
+}
+.toc-list a:hover .toc-dot, .toc-list a.active .toc-dot { background:var(--green); }
+.toc-overlay {
+  position:fixed; inset:0; z-index:350;
+  background:rgba(0,0,0,.2);
+  opacity:0; pointer-events:none;
+  transition: opacity .3s;
+}
+.toc-overlay.open { opacity:1; pointer-events:auto; }
+
+/* ═══════════════════════════
+   MAIN
+═══════════════════════════ */
+main {
+  position:relative; z-index:1;
+  max-width:980px;
+  margin:0 auto;
+  padding:56px 36px 100px;
+}
+
+/* ── Part Banner ── */
+.part-banner {
+  display:flex; align-items:center; gap:20px;
+  margin: 72px 0 36px;
+  padding: 26px 30px;
+  border-radius: var(--radius-l);
+  position:relative; overflow:hidden;
+}
+.part-banner::before {
+  content:'';
+  position:absolute;inset:0;
+  background: repeating-linear-gradient(
+    -45deg, transparent 0, transparent 8px,
+    rgba(255,255,255,.3) 8px, rgba(255,255,255,.3) 9px
+  );
+}
+.part-banner.p1 { background:linear-gradient(135deg,rgba(220,53,69,.08),rgba(230,126,34,.04)); border:1px solid rgba(220,53,69,.15); }
+.part-banner.p2 { background:linear-gradient(135deg,rgba(41,128,185,.08),rgba(42,125,31,.04)); border:1px solid rgba(41,128,185,.15); }
+.part-banner.p3 { background:linear-gradient(135deg,rgba(142,68,173,.08),rgba(41,128,185,.04)); border:1px solid rgba(142,68,173,.15); }
+.part-banner.p4 { background:linear-gradient(135deg,rgba(22,160,133,.08),rgba(42,125,31,.04)); border:1px solid rgba(22,160,133,.15); }
+.part-banner:first-child { margin-top:0; }
+
+.pb-num {
+  font-family:var(--mono);
+  font-size:50px; font-weight:700;
+  line-height:1; color:transparent;
+  flex-shrink:0; position:relative; z-index:1;
+}
+.part-banner.p1 .pb-num { -webkit-text-stroke:2px rgba(220,53,69,.3); }
+.part-banner.p2 .pb-num { -webkit-text-stroke:2px rgba(41,128,185,.3); }
+.part-banner.p3 .pb-num { -webkit-text-stroke:2px rgba(142,68,173,.3); }
+.part-banner.p4 .pb-num { -webkit-text-stroke:2px rgba(22,160,133,.3); }
+
+.pb-info { position:relative;z-index:1; }
+.pb-label {
+  font-family:var(--mono);
+  font-size:10px; letter-spacing:.14em;
+  color:var(--muted); text-transform:uppercase;
+  margin-bottom:3px;
+}
+.pb-title {
+  font-family:var(--head);
+  font-size: clamp(20px,2.5vw,30px);
+  font-weight:800; line-height:1.15;
+  letter-spacing:-.02em;
+}
+.part-banner.p1 .pb-title { color:var(--red); }
+.part-banner.p2 .pb-title { color:var(--blue); }
+.part-banner.p3 .pb-title { color:var(--purple); }
+.part-banner.p4 .pb-title { color:var(--teal); }
+
+/* ── Section Heading ── */
+.sh {
+  display:flex; align-items:center; gap:12px;
+  margin: 48px 0 18px;
+}
+.sh-ico { font-size:20px; flex-shrink:0; }
+.sh h3 {
+  font-family:var(--head);
+  font-size: clamp(18px,2vw,24px);
+  font-weight:800; line-height:1.2;
+  letter-spacing:-.02em;
+  color: var(--text);
+}
+.sh-line { flex:1; height:1px; background:linear-gradient(90deg,var(--border-h),transparent); }
+
+/* ── Intro Paragraph ── */
+.intro-p {
+  font-size:15.5px; color:var(--muted);
+  margin-bottom:18px; line-height:1.8;
+  font-weight:400;
+}
+.intro-p strong { color:var(--text2); font-weight:700; }
+
+/* ── Bullet List ── */
+.blist { display:flex;flex-direction:column;gap:8px;margin:0 0 16px; }
+
+.b {
+  display:flex; align-items:flex-start; gap:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  font-size:15px; line-height:1.75;
+  cursor:default;
+  transition:all .3s var(--ease);
+  box-shadow:var(--shadow-xs);
+}
+.b:hover {
+  border-color:var(--green-m);
+  background:rgba(42,125,31,.03);
+  box-shadow:var(--shadow);
+  transform:translateX(4px);
+}
+.b:hover .bi { transform:scale(1.15); }
+.b.red:hover   { border-color:var(--red-m);    background:var(--red-s); }
+.b.orange:hover{ border-color:var(--orange-m); background:var(--orange-s); }
+.b.blue:hover  { border-color:var(--blue-m);   background:var(--blue-s); }
+.b.purple:hover{ border-color:var(--purple-m); background:var(--purple-s); }
+.b.yellow:hover{ border-color:var(--yellow-m); background:var(--yellow-s); }
+.b.teal:hover  { border-color:var(--teal-m);   background:var(--teal-s); }
+
+.bi { font-size:18px; flex-shrink:0; margin-top:2px; transition:transform .3s var(--ease-b); }
+.bt { flex:1; }
+.bt strong { font-weight:700; color:var(--text); }
+.bt .d { color:var(--muted); }
+
+code {
+  font-family:var(--mono);
+  font-size:12px;
+  background:rgba(42,125,31,.08);
+  color:var(--green);
+  padding:2px 8px; border-radius:5px;
+  border:1px solid rgba(42,125,31,.12);
+  font-weight:500;
+}
+
+/* ── Highlight Boxes ── */
+.hl {
+  border-radius:var(--radius); padding:16px 20px;
+  font-size:15px; line-height:1.75;
+  margin:12px 0; cursor:default;
+  transition:all .3s var(--ease);
+  box-shadow:var(--shadow-xs);
+}
+.hl:hover { transform:translateY(-2px); box-shadow:var(--shadow-m); }
+.hl.green  { background:var(--green-s);  border:1px solid var(--green-m); border-left:3px solid var(--green); }
+.hl.red    { background:var(--red-s);    border:1px solid var(--red-m); border-left:3px solid var(--red); }
+.hl.orange { background:var(--orange-s); border:1px solid var(--orange-m); border-left:3px solid var(--orange); }
+.hl.blue   { background:var(--blue-s);   border:1px solid var(--blue-m); border-left:3px solid var(--blue); }
+.hl.purple { background:var(--purple-s); border:1px solid var(--purple-m); border-left:3px solid var(--purple); }
+.hl.yellow { background:var(--yellow-s); border:1px solid var(--yellow-m); border-left:3px solid var(--yellow); }
+.hl.teal   { background:var(--teal-s);   border:1px solid var(--teal-m); border-left:3px solid var(--teal); }
+.hl strong { font-weight:700; }
+
+/* ── Hindi Analogy Box ── */
+.analogy {
+  background:linear-gradient(135deg,rgba(42,125,31,.04),rgba(41,128,185,.03));
+  border:1px dashed rgba(42,125,31,.25);
+  border-radius:var(--radius-l); padding:18px 22px;
+  margin:14px 0; font-size:15px; line-height:1.8;
+  cursor:default; transition:all .3s var(--ease);
+}
+.analogy:hover {
+  background:linear-gradient(135deg,rgba(42,125,31,.08),rgba(41,128,185,.05));
+  border-color:var(--green);
+  box-shadow:var(--shadow);
+  transform:translateY(-2px);
+}
+.atag {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:6px; padding:3px 11px;
+  font-family:var(--mono);
+  font-size:10px; letter-spacing:.08em; color:var(--purple);
+  font-weight:600; margin-bottom:8px;
+}
+
+/* ── Two Col ── */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+
+/* ── Card ── */
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-l); padding:22px 24px;
+  box-shadow:var(--shadow-xs); cursor:default;
+  transition:all .3s var(--ease);
+}
+.card:hover { box-shadow:var(--shadow-m); transform:translateY(-2px); }
+.card-title {
+  font-family:var(--head);
+  font-size:16px; font-weight:800;
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:8px;
+  letter-spacing:-.01em;
+}
+
+/* ── Attack Type Cards ── */
+.attack-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:16px 0; }
+.atk-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px 20px;
+  box-shadow:var(--shadow-xs); cursor:default;
+  transition:all .3s var(--ease);
+  position:relative; overflow:hidden;
+}
+.atk-card::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; opacity:0; transition:opacity .3s;
+}
+.atk-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-m); }
+.atk-card:hover::before { opacity:1; }
+.atk-card.red::before    { background:linear-gradient(90deg,var(--red),var(--orange)); }
+.atk-card.blue::before   { background:linear-gradient(90deg,var(--blue),var(--purple)); }
+.atk-card.orange::before { background:linear-gradient(90deg,var(--orange),var(--yellow)); }
+.atk-card.purple::before { background:linear-gradient(90deg,var(--purple),var(--red)); }
+.atk-card.green::before  { background:linear-gradient(90deg,var(--green-l),var(--teal)); }
+.atk-card.teal::before   { background:linear-gradient(90deg,var(--teal),var(--green)); }
+.atk-card.yellow::before { background:linear-gradient(90deg,var(--yellow),var(--orange)); }
+
+.atk-icon { font-size:26px; margin-bottom:8px; display:block; }
+.atk-name {
+  font-family:var(--head);
+  font-size:15px; font-weight:800;
+  margin-bottom:5px; letter-spacing:-.01em;
+}
+.atk-card.red    .atk-name { color:var(--red); }
+.atk-card.blue   .atk-name { color:var(--blue); }
+.atk-card.orange .atk-name { color:var(--orange); }
+.atk-card.purple .atk-name { color:var(--purple); }
+.atk-card.green  .atk-name { color:var(--green); }
+.atk-card.teal   .atk-name { color:var(--teal); }
+.atk-card.yellow .atk-name { color:var(--yellow); }
+.atk-desc { font-size:13.5px; color:var(--muted); line-height:1.65; }
+.atk-eg {
+  margin-top:8px;
+  font-family:var(--mono);
+  font-size:11px; color:var(--muted);
+  background:var(--bg2);
+  border-radius:6px; padding:6px 10px;
+  line-height:1.5;
+}
+
+/* ── Tool Cards ── */
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0; }
+.tool-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:4px solid var(--green);
+  border-radius:var(--radius); padding:16px 18px;
+  box-shadow:var(--shadow-xs); cursor:default;
+  transition:all .3s var(--ease);
+}
+.tool-card:hover {
+  transform:translateX(3px) translateY(-2px);
+  box-shadow:var(--shadow);
+  border-left-color:var(--green-d);
+}
+.tool-card.red    { border-left-color:var(--red); }
+.tool-card.blue   { border-left-color:var(--blue); }
+.tool-card.orange { border-left-color:var(--orange); }
+.tool-card.purple { border-left-color:var(--purple); }
+.tool-card.yellow { border-left-color:var(--yellow); }
+.tool-card.teal   { border-left-color:var(--teal); }
+
+.tc-name {
+  font-family:var(--mono);
+  font-size:14px; font-weight:700;
+  margin-bottom:3px; color:var(--text);
+}
+.tc-tag {
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:10px; letter-spacing:.06em; font-weight:600;
+  padding:2px 8px; border-radius:4px;
+  margin-bottom:7px;
+}
+.tc-tag.free { background:rgba(42,125,31,.08); color:var(--green); border:1px solid rgba(42,125,31,.15); }
+.tc-tag.paid { background:rgba(193,154,26,.08); color:var(--yellow); border:1px solid rgba(193,154,26,.15); }
+.tc-tag.both { background:rgba(41,128,185,.08); color:var(--blue); border:1px solid rgba(41,128,185,.15); }
+.tc-desc { font-size:13.5px; color:var(--muted); line-height:1.6; }
+.tc-cmd {
+  margin-top:7px;
+  font-family:var(--mono);
+  font-size:11.5px; color:var(--green);
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:6px; padding:6px 10px;
+}
+
+/* ── Code Block ── */
+.codeblock {
+  background: var(--surface2);
+  border:1px solid var(--border);
+  border-left:3px solid var(--green);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  font-family:var(--mono);
+  font-size:13px; line-height:1.9;
+  overflow-x:auto; margin:14px 0;
+  cursor:default; transition:all .3s var(--ease);
+  box-shadow:var(--shadow-xs);
+}
+.codeblock:hover { border-color:var(--green-m); box-shadow:var(--shadow); }
+.ck { color:#1a7a10; font-weight:600; }
+.cv { color:#7c3aed; }
+.cs { color:#b45309; }
+.cm { color:#94a3b8; }
+.co { color:var(--red); }
+
+/* ── Steps Flow ── */
+.steps { display:flex; flex-direction:column; gap:0; margin:16px 0; }
+.step {
+  display:flex; align-items:flex-start; gap:16px;
+  padding:13px 0;
+  border-left:2px dashed rgba(42,125,31,.2);
+  padding-left:24px;
+  position:relative; margin-left:14px;
+  cursor:default; transition:all .3s var(--ease);
+}
+.step:hover { border-left-color:var(--green); }
+.step:hover .step-dot { background:var(--green); box-shadow:0 0 10px var(--green-glow); }
+.step:hover .step-content { transform:translateX(3px); }
+.step-dot {
+  position:absolute; left:-8px; top:17px;
+  width:13px; height:13px; border-radius:50%;
+  background:var(--green-s); border:2px solid var(--green);
+  flex-shrink:0; transition:all .3s;
+}
+.step-num {
+  font-family:var(--mono); font-size:11px; color:var(--green); font-weight:600;
+  background:var(--green-s); border:1px solid var(--green-m);
+  border-radius:6px; padding:2px 9px;
+  flex-shrink:0; margin-top:2px;
+}
+.step-content { transition:transform .3s; }
+.step-content strong { font-weight:700; color:var(--text); font-size:15px; }
+.step-content p { font-size:14px; color:var(--muted); margin-top:2px; line-height:1.7; }
+
+/* ── Case Study ── */
+.case-study {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-l);
+  padding:24px 26px;
+  margin:16px 0;
+  box-shadow:var(--shadow-xs);
+  cursor:default; transition:all .3s var(--ease);
+  position:relative; overflow:hidden;
+}
+.case-study::before {
+  content:'CASE STUDY';
+  position:absolute; top:14px; right:20px;
+  font-family:var(--mono);
+  font-size:9px; letter-spacing:.15em; font-weight:600;
+  color:var(--muted2);
+}
+.case-study:hover { box-shadow:var(--shadow-m); transform:translateY(-2px); }
+.cs-title {
+  font-family:var(--head);
+  font-size:17px; font-weight:800;
+  color:var(--text); margin-bottom:8px;
+  display:flex; align-items:center; gap:10px;
+  letter-spacing:-.01em;
+}
+.cs-meta {
+  display:flex; gap:8px; flex-wrap:wrap;
+  margin-bottom:13px;
+}
+.cs-chip {
+  font-family:var(--mono);
+  font-size:10px; letter-spacing:.06em; font-weight:600;
+  padding:3px 10px; border-radius:6px;
+}
+.cs-chip.target { background:var(--red-s); color:var(--red); border:1px solid var(--red-m); }
+.cs-chip.method { background:var(--blue-s); color:var(--blue); border:1px solid var(--blue-m); }
+.cs-chip.result { background:var(--orange-s); color:var(--orange); border:1px solid var(--orange-m); }
+.cs-chip.impact { background:var(--purple-s); color:var(--purple); border:1px solid var(--purple-m); }
+.cs-body { font-size:14.5px; color:var(--text2); line-height:1.75; }
+.cs-body strong { color:var(--text); }
+
+/* ── Google Dork Box ── */
+.dork-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:10px; margin:14px 0; }
+.dork {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius); padding:13px 16px;
+  box-shadow:var(--shadow-xs); cursor:default;
+  transition:all .3s var(--ease);
+}
+.dork:hover { border-color:var(--green-m); background:var(--green-s); transform:translateY(-2px); box-shadow:var(--shadow); }
+.dork-cmd {
+  font-family:var(--mono); font-size:12px;
+  color:var(--green); font-weight:700;
+  margin-bottom:4px;
+}
+.dork-use { font-size:13px; color:var(--muted); line-height:1.5; }
+
+/* ── Tips Section ── */
+.tips-section {
+  background:linear-gradient(135deg,rgba(42,125,31,.04),rgba(41,128,185,.03));
+  border:1px solid rgba(42,125,31,.12);
+  border-radius:var(--radius-xl); padding:36px 36px;
+  margin:56px 0 0;
+}
+.tips-title {
+  font-family:var(--head);
+  font-size:24px; font-weight:800;
+  margin-bottom:5px;
+  display:flex; align-items:center; gap:10px;
+  color:var(--text);
+  letter-spacing:-.02em;
+}
+.tips-sub { font-size:14.5px; color:var(--muted); margin-bottom:24px; }
+
+/* ── Try It Yourself Lab ── */
+.lab-section {
+  background: var(--surface);
+  border: 2px dashed var(--green-m);
+  border-radius: var(--radius-xl);
+  padding: 28px 30px;
+  margin: 20px 0;
+  position:relative;
+}
+.lab-section::before {
+  content:'🧪 HANDS-ON LAB';
+  position:absolute; top:-12px; left:24px;
+  font-family:var(--mono);
+  font-size:11px; letter-spacing:.08em; font-weight:700;
+  color:var(--green);
+  background:var(--bg);
+  padding:2px 12px;
+  border-radius: 4px;
+}
+.lab-title {
+  font-family:var(--head);
+  font-size:18px; font-weight:800;
+  color:var(--text); margin-bottom:6px;
+  margin-top: 6px;
+}
+.lab-desc {
+  font-size:14px; color:var(--muted); line-height:1.7;
+  margin-bottom:14px;
+}
+.lab-steps {
+  list-style:none;
+  counter-reset: lab-counter;
+}
+.lab-steps li {
+  counter-increment: lab-counter;
+  position:relative;
+  padding:10px 16px 10px 48px;
+  border-radius:8px;
+  font-size:14px; color:var(--text2);
+  line-height:1.7;
+  margin-bottom:6px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  transition: all .2s;
+}
+.lab-steps li:hover {
+  background:var(--green-s);
+  border-color:var(--green-m);
+}
+.lab-steps li::before {
+  content: counter(lab-counter);
+  position:absolute; left:14px; top:12px;
+  width:22px; height:22px; border-radius:6px;
+  background:var(--green);
+  color:#fff;
+  font-family:var(--mono); font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ── Comparison Table ── */
+.comp-table {
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  margin:16px 0;
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow-xs);
+  border:1px solid var(--border);
+}
+.comp-table th {
+  background:var(--green-s);
+  font-family:var(--head);
+  font-size:13px; font-weight:700;
+  color:var(--text);
+  padding:12px 16px;
+  text-align:left;
+  border-bottom:2px solid var(--green-m);
+}
+.comp-table td {
+  background:var(--surface);
+  font-size:13.5px;
+  color:var(--text2);
+  padding:10px 16px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+  line-height:1.6;
+}
+.comp-table tr:last-child td { border-bottom:none; }
+.comp-table tr:hover td { background:var(--green-s); }
+
+/* ── Divider ── */
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-h),transparent); margin:50px 0; }
+
+/* ── Collapsible ── */
+.collapse-trigger {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  cursor:pointer;
+  font-size:15px; font-weight:700;
+  color:var(--text);
+  transition: all .25s;
+  margin:8px 0 0;
+  box-shadow:var(--shadow-xs);
+  user-select:none;
+}
+.collapse-trigger:hover {
+  border-color:var(--green-m);
+  background:var(--green-s);
+}
+.collapse-trigger .ct-arrow {
+  transition: transform .3s var(--ease);
+  font-size:14px;
+}
+.collapse-trigger.open .ct-arrow {
+  transform: rotate(180deg);
+}
+.collapse-body {
+  max-height:0; overflow:hidden;
+  transition: max-height .5s var(--ease);
+  padding: 0 4px;
+}
+.collapse-body.open {
+  max-height:3000px;
+}
+
+/* ── Scroll reveal ── */
+.reveal { opacity:0; transform:translateY(18px); transition:opacity .55s ease, transform .55s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ═══════════════════════════
+   FOOTER
+═══════════════════════════ */
+.footer {
+  position:relative; z-index:1;
+  background: linear-gradient(180deg, var(--bg) 0%, #0d1f05 100%);
+  border-top: 1px solid var(--border);
+  padding: 72px 40px 56px;
+  text-align:center;
+  overflow:hidden;
+}
+.footer::before {
+  content:'';
+  position:absolute; inset:0;
+  background: repeating-linear-gradient(
+    90deg, transparent 0, transparent 3px,
+    rgba(42,125,31,.02) 3px, rgba(42,125,31,.02) 4px
+  );
+}
+.ft-chips {
+  display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+  margin-bottom:36px; position:relative; z-index:1;
+}
+.ft-chip {
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(42,125,31,.18);
+  border-radius:100px; padding:7px 15px;
+  font-size:12.5px; font-weight:600; color:#8fbc5a;
+  transition:all .25s; cursor:default;
+}
+.ft-chip:hover { transform:translateY(-2px); background:rgba(42,125,31,.12); border-color:var(--green-l); color:#b9ff8a; }
+
+.glitch-wrap { margin-bottom:16px; position:relative; z-index:1; }
+.glitch {
+  font-family:var(--head);
+  font-size: clamp(24px,4vw,50px);
+  font-weight:900; letter-spacing:-.02em;
+  color:#7fff60;
+  position:relative; display:inline-block;
+  animation:glA 5s infinite;
+  text-shadow: 0 0 18px rgba(127,255,96,.25);
+}
+.glitch::before,.glitch::after {
+  content:attr(data-text);
+  position:absolute; top:0; left:0; width:100%;
+}
+.glitch::before { color:var(--red); animation:g1 5s infinite; clip-path:polygon(0 0,100% 0,100% 38%,0 38%); }
+.glitch::after  { color:#00e5ff; animation:g2 5s infinite; clip-path:polygon(0 62%,100% 62%,100% 100%,0 100%); }
+@keyframes glA { 0%,78%,100%{transform:translate(0)} 80%{transform:translate(-2px,1px)} 82%{transform:translate(2px,-1px)} 84%{transform:translate(0)} }
+@keyframes g1  { 0%,78%,100%{opacity:0} 79%{transform:translate(-3px,-2px);opacity:.85} 81%{transform:translate(3px,2px);opacity:.85} 83%{opacity:0} }
+@keyframes g2  { 0%,78%,100%{opacity:0} 80%{transform:translate(3px,2px);opacity:.85} 82%{transform:translate(-3px,-2px);opacity:.85} 84%{opacity:0} }
+
+.se-text {
+  font-family:var(--mono);
+  font-size:12px; color:rgba(127,255,96,.4);
+  letter-spacing:.1em; margin-bottom:24px;
+  position:relative; z-index:1;
+  animation: seFlicker 7s infinite;
+}
+@keyframes seFlicker {
+  0%,100%{opacity:.4} 93%{opacity:.4} 94%{opacity:1} 95%{opacity:.25} 96%{opacity:1} 97%{opacity:.4}
+}
+.ft-logo { position:relative; z-index:1; margin-bottom:12px; }
+.ft-logo img { height:38px; filter: brightness(1.5) saturate(.4); }
+.ft-course {
+  font-family:var(--mono);
+  font-size:11px; color:rgba(127,255,96,.25);
+  letter-spacing:.1em;
+  position:relative; z-index:1;
+}
+
+/* ═══════════════════════════
+   RESPONSIVE
+═══════════════════════════ */
+@media(max-width:768px){
+  .header,.hero,.footer{padding-left:18px;padding-right:18px;}
+  main{padding:32px 16px 70px;}
+  .two-col{grid-template-columns:1fr;}
+  .attack-grid{grid-template-columns:1fr;}
+  .tool-grid{grid-template-columns:1fr;}
+  .dork-grid{grid-template-columns:1fr;}
+  .mrb-inner{padding:14px 18px;}
+  .mrb-tag{display:none;}
+  .hero::after{display:none;}
+  .toc-toggle{display:none;}
+  .tips-section{padding:24px 20px;}
+  .lab-section{padding:22px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Reading Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Scroll to Top -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- Table of Contents Toggle -->
+<button class="toc-toggle" id="tocToggle" onclick="toggleToc()">☰</button>
+<div class="toc-overlay" id="tocOverlay" onclick="toggleToc()"></div>
+<nav class="toc-panel" id="tocPanel">
+  <button class="toc-close" onclick="toggleToc()">✕</button>
+  <div class="toc-title">📑 Table of Contents</div>
+  <ul class="toc-list">
+    <li><a href="#part1" onclick="toggleToc()"><span class="toc-dot"></span>Part 1 — Social Engineering</a></li>
+    <li><a href="#sec-what-se" onclick="toggleToc()"><span class="toc-dot"></span>What is Social Engineering?</a></li>
+    <li><a href="#sec-psychology" onclick="toggleToc()"><span class="toc-dot"></span>Psychology Behind SE</a></li>
+    <li><a href="#sec-types-se" onclick="toggleToc()"><span class="toc-dot"></span>Types of SE Attacks</a></li>
+    <li><a href="#sec-lifecycle" onclick="toggleToc()"><span class="toc-dot"></span>SE Attack Lifecycle</a></li>
+    <li><a href="#part2" onclick="toggleToc()"><span class="toc-dot"></span>Part 2 — OSINT Techniques</a></li>
+    <li><a href="#sec-what-osint" onclick="toggleToc()"><span class="toc-dot"></span>What is OSINT?</a></li>
+    <li><a href="#sec-osint-cats" onclick="toggleToc()"><span class="toc-dot"></span>OSINT Categories</a></li>
+    <li><a href="#sec-dorking" onclick="toggleToc()"><span class="toc-dot"></span>Google Dorking</a></li>
+    <li><a href="#sec-email" onclick="toggleToc()"><span class="toc-dot"></span>Email Harvesting</a></li>
+    <li><a href="#sec-socmint" onclick="toggleToc()"><span class="toc-dot"></span>Social Media OSINT</a></li>
+    <li><a href="#sec-shodan" onclick="toggleToc()"><span class="toc-dot"></span>Shodan & Device OSINT</a></li>
+    <li><a href="#sec-tools" onclick="toggleToc()"><span class="toc-dot"></span>OSINT Tools</a></li>
+    <li><a href="#part3" onclick="toggleToc()"><span class="toc-dot"></span>Part 3 — Advanced Tracing</a></li>
+    <li><a href="#sec-profile" onclick="toggleToc()"><span class="toc-dot"></span>Building a Target Profile</a></li>
+    <li><a href="#sec-adv-tech" onclick="toggleToc()"><span class="toc-dot"></span>Advanced Techniques</a></li>
+    <li><a href="#sec-case" onclick="toggleToc()"><span class="toc-dot"></span>Real Case Studies</a></li>
+    <li><a href="#sec-workflow" onclick="toggleToc()"><span class="toc-dot"></span>Profile Tracing Workflow</a></li>
+    <li><a href="#part4" onclick="toggleToc()"><span class="toc-dot"></span>Part 4 — Defense & Labs</a></li>
+    <li><a href="#sec-defense" onclick="toggleToc()"><span class="toc-dot"></span>Defense Strategies</a></li>
+    <li><a href="#sec-labs" onclick="toggleToc()"><span class="toc-dot"></span>Hands-On Labs</a></li>
+    <li><a href="#sec-tips" onclick="toggleToc()"><span class="toc-dot"></span>Pro Tips & Tricks</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════ MR ROBOT NOTICE ═══════ -->
+<div class="mr-robot-banner">
+  <div class="mrb-inner">
+    <div class="mrb-icon">📺</div>
+    <div class="mrb-text">
+      <strong>⚡ PRE-READING — WATCH THIS FIRST</strong>
+      Before you start, watch the TV series <strong style="color:#fff">"Mr. Robot"</strong> (USA Network, 2015). It shows real-world social engineering, OSINT, and hacking — the most accurate ever on screen. Every concept below will click 10× faster after watching. This isn't optional — it's a cheat code.
+    </div>
+    <span class="mrb-tag">[ SYSTEM NOTICE ]█</span>
+  </div>
+</div>
+
+<!-- ═══════ HEADER ═══════ -->
+<header class="header" id="mainHeader">
+  <div class="h-left">
+    <span class="mod-tag">MODULE 08</span>
+    <span class="h-title">OSINT & Social Engineering</span>
+  </div>
+  <div class="h-right">
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌗</button>
+    <div class="h-logo">
+      <img src="https://upskill.tutedude.com/dashboard/svg/tutedude-logo.svg" alt="TuteDude"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="h-logo-fb" style="display:none">TuteDude</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+  <div class="hero-badge">MODULE 08 &nbsp;·&nbsp; OSINT & SOCIAL ENGINEERING</div>
+  <h1>
+    <em>OSINT</em> & <span>Social Engineering</span><br>
+    — The Human Attack Surface
+  </h1>
+  <p class="hero-sub">The most powerful hacking tool isn't a computer — <strong>it's the human mind</strong>. Learn how attackers exploit psychology, gather intelligence from thin air, and build profiles that make any attack terrifyingly personal. From absolute beginner to advanced practitioner — everything explained in simple language.</p>
+  <div class="parts-row">
+    <a class="part-chip" href="#part1"><span class="pn">1</span>Social Engineering & Psychology</a>
+    <a class="part-chip" href="#part2"><span class="pn">2</span>OSINT Techniques & Real Tools</a>
+    <a class="part-chip" href="#part3"><span class="pn">3</span>Advanced Tracing & Case Studies</a>
+    <a class="part-chip" href="#part4"><span class="pn">4</span>Defense, Labs & Pro Tips</a>
+  </div>
+</section>
+
+<!-- ═══════ MAIN ═══════ -->
+<main>
+
+<!-- ══════════════════════════════════════
+     PART 1 — SOCIAL ENGINEERING
+══════════════════════════════════════ -->
+<div id="part1" class="part-banner p1 reveal">
+  <div class="pb-num">01</div>
+  <div class="pb-info">
+    <div class="pb-label">PART ONE</div>
+    <div class="pb-title">Introduction to Social Engineering<br>Attacks & Psychology</div>
+  </div>
+</div>
+
+<!-- What is SE -->
+<div class="sh reveal" id="sec-what-se"><span class="sh-ico">🧠</span><h3>What is Social Engineering?</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li><strong>Social Engineering</strong> is basically "Hacking Humans" instead of hacking computers.</li>
+    <li>It means tricking people into giving sensitive info (like passwords or OTPs).</li>
+    <li>No firewall or antivirus can protect you if you willingly give away your password!</li>
+  </ul>
+</p>
+
+<div class="analogy reveal">
+  <div class="atag">💡 HINGLISH EXAMPLE</div>
+  <p><strong>Example:</strong> Ek chor tala todne ke bajaye, <strong>"Main electricity board se hu"</strong> bolke ghar me ghus jaye. Yaha usne lock ko nahi, aapke trust ko hack kiya! 🔓</p>
+</div>
+
+<div class="blist reveal">
+  <div class="b">
+    <span class="bi">🔑</span>
+    <div class="bt"><strong>Simple Concept:</strong> <span class="d">Bypassing technical security by targeting human emotions like fear, greed, or helpfulness.</span></div>
+  </div>
+  <div class="b red">
+    <span class="bi">⚠️</span>
+    <div class="bt"><strong>Danger Level:</strong> <span class="d">Very high! 95% cyber attacks start with human error.</span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">🎭</span>
+    <div class="bt"><strong>Real-world Impact:</strong> <span class="d">Jaise 2020 me hackers ne IT support bankar Twitter employees se password le liya aur bade accounts (Elon Musk, Obama) hack kar liye.</span></div>
+  </div>
+</div>
+
+<!-- Comparison Table: Technical vs SE -->
+<div class="sh reveal"><span class="sh-ico">⚖️</span><h3>Technical Hacking vs Social Engineering</h3><div class="sh-line"></div></div>
+
+<table class="comp-table reveal">
+  <thead>
+    <tr>
+      <th>Aspect</th>
+      <th>🖥️ Technical Hacking</th>
+      <th>🎭 Social Engineering</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Target</strong></td><td>Software, hardware, networks</td><td>People — employees, executives, anyone</td></tr>
+    <tr><td><strong>Tools Needed</strong></td><td>Exploits, scripts, scanners</td><td>A phone, an email, confidence</td></tr>
+    <tr><td><strong>Skill Level</strong></td><td>High technical knowledge required</td><td>Understanding of human psychology</td></tr>
+    <tr><td><strong>Time to Execute</strong></td><td>Hours to weeks (finding vulnerabilities)</td><td>Minutes to days (one good phone call)</td></tr>
+    <tr><td><strong>Detection</strong></td><td>IDS, firewalls, logs can catch it</td><td>Almost impossible to detect in real-time</td></tr>
+    <tr><td><strong>Defense</strong></td><td>Patches, firewalls, encryption</td><td>Awareness training, verification procedures</td></tr>
+    <tr><td><strong>Success Rate</strong></td><td>Depends on target's security posture</td><td>Extremely high — humans are predictable</td></tr>
+  </tbody>
+</table>
+
+<!-- Psychology Behind SE -->
+<div class="sh reveal" id="sec-psychology"><span class="sh-ico">🧪</span><h3>The Psychology — Why Does It Work Every Time?</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Hackers exploit our natural human behaviors (like fear, respect, or greed).</li>
+    <li>Here are the 6 psychological tricks they use to trap you:</li>
+  </ul>
+</p>
+
+<div class="attack-grid reveal">
+  <div class="atk-card red">
+    <span class="atk-icon">🏅</span>
+    <div class="atk-name">1. Authority</div>
+    <div class="atk-desc">Pretending to be a boss or police to scare you.</div>
+    <div class="atk-eg">🎯 Eg: "Main bank manager bol raha hu, account block ho jayega."</div>
+  </div>
+  <div class="atk-card orange">
+    <span class="atk-icon">⏱️</span>
+    <div class="atk-name">2. Urgency / Panic</div>
+    <div class="atk-desc">Creating fake urgency so you act without thinking.</div>
+    <div class="atk-eg">🎯 Eg: "Sir, last 10 mins bache hai, jaldi OTP batao!"</div>
+  </div>
+  <div class="atk-card blue">
+    <span class="atk-icon">🤝</span>
+    <div class="atk-name">3. Social Proof</div>
+    <div class="atk-desc">Saying "everyone else is doing it" to gain trust.</div>
+    <div class="atk-eg">🎯 Eg: "Sabhi employees ne update kar liya hai, sirf aap bache ho."</div>
+  </div>
+  <div class="atk-card purple">
+    <span class="atk-icon">❤️</span>
+    <div class="atk-name">4. Liking / Friendship</div>
+    <div class="atk-desc">Becoming your fake friend to extract info.</div>
+    <div class="atk-eg">🎯 Eg: Fake FB profile se dosti karke baad me paise maangna.</div>
+  </div>
+  <div class="atk-card green">
+    <span class="atk-icon">🔄</span>
+    <div class="atk-name">5. Reciprocity</div>
+    <div class="atk-desc">Doing a small favor first, then asking for a big one.</div>
+    <div class="atk-eg">🎯 Eg: "Maine aapka PC fix kar diya, apna wifi password dena zara?"</div>
+  </div>
+  <div class="atk-card teal">
+    <span class="atk-icon">🎯</span>
+    <div class="atk-name">6. Consistency</div>
+    <div class="atk-desc">Starting with small yes, leading to big demands.</div>
+    <div class="atk-eg">🎯 Eg: Pehle naam pucha, fir email, aur finally password nikalwa liya.</div>
+  </div>
+</div>
+
+<!-- Types of SE Attacks -->
+<div class="sh reveal" id="sec-types-se"><span class="sh-ico">⚔️</span><h3>Types of Social Engineering Attacks</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Hackers use different methods to perform these attacks.</li>
+    <li>Let's see the most common types:</li>
+  </ul>
+</p>
+
+<div class="blist reveal">
+  <div class="b red">
+    <span class="bi">🎣</span>
+    <div class="bt"><strong>Phishing (Email):</strong> <span class="d">Fake emails from trusted brands. <br>🎯 <em>Eg: "Your account is locked, click here to unlock." (Link fake login page par le jata hai).</em></span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">🎯</span>
+    <div class="bt"><strong>Spear Phishing:</strong> <span class="d">Targeted phishing. Hacker knows your details. <br>🎯 <em>Eg: "Hi Rahul, aapki Q2 ki salary slip attach ki hai." (File me virus hota hai).</em></span></div>
+  </div>
+  <div class="b blue">
+    <span class="bi">🐋</span>
+    <div class="bt"><strong>Whaling (CEO Fraud):</strong> <span class="d">Targeting big CEOs or Managers. <br>🎯 <em>Eg: Fake email from CEO to finance team: "Jaldi 10 Lakh is account me transfer karo."</em></span></div>
+  </div>
+  <div class="b purple">
+    <span class="bi">📞</span>
+    <div class="bt"><strong>Vishing (Voice Call):</strong> <span class="d">Voice Phishing. Scam calls. <br>🎯 <em>Eg: "Sir, main SBI se baat kar raha hu, KYC update ke liye OTP batao."</em></span></div>
+  </div>
+  <div class="b yellow">
+    <span class="bi">💬</span>
+    <div class="bt"><strong>Smishing (SMS):</strong> <span class="d">Phishing via SMS or WhatsApp. <br>🎯 <em>Eg: "Jio SIM block ho jayega, link pe click karke KYC karo."</em></span></div>
+  </div>
+  <div class="b teal">
+    <span class="bi">🎭</span>
+    <div class="bt"><strong>Pretexting:</strong> <span class="d">Creating a fake story to get info. <br>🎯 <em>Eg: Hacker IT guy bankar aapka PC password maangta hai.</em></span></div>
+  </div>
+  <div class="b red">
+    <span class="bi">🪤</span>
+    <div class="bt"><strong>Baiting:</strong> <span class="d">Luring victims with free stuff. <br>🎯 <em>Eg: Parking me ek USB drive faink dena jisme likha ho "Salary List 2024". (Plug karte hi hack).</em></span></div>
+  </div>
+  <div class="b">
+    <span class="bi">💼</span>
+    <div class="bt"><strong>Quid Pro Quo:</strong> <span class="d">"Give and Take" scams. <br>🎯 <em>Eg: "Main tumhe free Netflix dunga, tum apna email OTP batao."</em></span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">🚪</span>
+    <div class="bt"><strong>Tailgating:</strong> <span class="d">Physical attack. Following an employee into a secure building. <br>🎯 <em>Eg: Pizza delivery boy bankar secure server room me ghus jana.</em></span></div>
+  </div>
+</div>
+
+<!-- SE Attack Lifecycle -->
+<div class="sh reveal" id="sec-lifecycle"><span class="sh-ico">🔄</span><h3>The Social Engineering Attack Lifecycle</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Hackers follow a step-by-step process.</li>
+    <li>Let's see how a full attack is planned and executed:</li>
+  </ul>
+</p>
+
+<div class="steps reveal">
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">STEP 01</span>
+    <div class="step-content">
+      <strong>🔍 Reconnaissance (Info Gathering)</strong>
+      <p>Target ke baare me detail nikalna. <br>🎯 <em>Eg: Social media check karna, friends ke naam nikalna.</em></p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">STEP 02</span>
+    <div class="step-content">
+      <strong>🎭 Pretexting (Fake Story)</strong>
+      <p>Ek solid jhoothi kahani banana. <br>🎯 <em>Eg: Decide karna ki "Main uski company ka IT guy bankar call karunga."</em></p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">STEP 03</span>
+    <div class="step-content">
+      <strong>💬 Rapport Building (Gaining Trust)</strong>
+      <p>Target se baat karke trust jeetna. <br>🎯 <em>Eg: "Sir, maine aapka pichla ticket solve kiya tha, yaad hai?"</em></p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">STEP 04</span>
+    <div class="step-content">
+      <strong>🎯 Exploitation (The Attack)</strong>
+      <p>Asli kaam karna (Password/OTP lena). <br>🎯 <em>Eg: "System update ke liye aapke number pe OTP gaya hoga, jaldi bata do."</em></p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">STEP 05</span>
+    <div class="step-content">
+      <strong>🔚 Exit (Gayab hona)</strong>
+      <p>Bina shaq ke bhaag jana. <br>🎯 <em>Eg: Fake account delete kar dena aur number off kar dena.</em></p>
+    </div>
+  </div>
+</div>
+
+<div class="divider reveal"></div>
+
+<!-- ══════════════════════════════════════
+     PART 2 — OSINT
+══════════════════════════════════════ -->
+<div id="part2" class="part-banner p2 reveal">
+  <div class="pb-num">02</div>
+  <div class="pb-info">
+    <div class="pb-label">PART TWO</div>
+    <div class="pb-title">Practical OSINT Techniques<br>& Real-World Tools</div>
+  </div>
+</div>
+
+<div class="sh reveal" id="sec-what-osint"><span class="sh-ico">🌐</span><h3>What is OSINT? — Explained Simply</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li><strong>OSINT (Open Source Intelligence):</strong> Publicly available information ko collect aur analyze karna.</li>
+    <li>Isme koi hacking ya illegal access nahi hota. Jo internet pe public hai, bas wahi dhoondhna hai.</li>
+  </ul>
+</p>
+
+<div class="analogy reveal">
+  <div class="atag">💡 HINGLISH EXAMPLE</div>
+  <p><strong>Example:</strong> Ek detective ki tarah socho jo kisi ke ghar me nahi ghusta, balki uske FB posts, Insta stories, aur public records dekh kar sab pata laga leta hai. 🕵️</p>
+</div>
+
+<div class="blist reveal">
+  <div class="b">
+    <span class="bi">📖</span>
+    <div class="bt"><strong>Public Sources kya hain?</strong> <span class="d">Social media profiles, news websites, public databases, aur dark web forums.</span></div>
+  </div>
+  <div class="b blue">
+    <span class="bi">🕵️</span>
+    <div class="bt"><strong>Kaun use karta hai?</strong> <span class="d">Intelligence agencies, hackers, aur recruiters (HR) background check ke liye.</span></div>
+  </div>
+  <div class="b teal">
+    <span class="bi">⚖️</span>
+    <div class="bt"><strong>Is OSINT Legal?</strong> <span class="d">Yes! Kyunki aap bas public info dekh rahe ho. Par iska galat use (stalking) illegal hai.</span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">🔗</span>
+    <div class="bt"><strong>OSINT + SE:</strong> <span class="d">Pehle OSINT se info nikalo, fir Social Engineering se attack karo. (Dono ka combo deadly hai).</span></div>
+  </div>
+</div>
+
+<!-- OSINT Categories -->
+<div class="sh reveal" id="sec-osint-cats"><span class="sh-ico">📡</span><h3>OSINT Intelligence Categories — Know Your Data Types</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>OSINT ke alag-alag types hote hain based on source:</li>
+  </ul>
+</p>
+
+<div class="attack-grid reveal">
+  <div class="atk-card blue">
+    <span class="atk-icon">👥</span>
+    <div class="atk-name">SOCMINT</div>
+    <div class="atk-desc">Social Media Intelligence (FB, IG se info nikalna).</div>
+    <div class="atk-eg">🎯 Eg: Target ke purane tweets padhna.</div>
+  </div>
+  <div class="atk-card green">
+    <span class="atk-icon">🛰️</span>
+    <div class="atk-name">GEOINT</div>
+    <div class="atk-desc">Location Intelligence (Google Maps, GPS data).</div>
+    <div class="atk-eg">🎯 Eg: Photo ke background se jagah pehchanna.</div>
+  </div>
+  <div class="atk-card red">
+    <span class="atk-icon">💻</span>
+    <div class="atk-name">TECHINT</div>
+    <div class="atk-desc">Technical Info (Domains, IPs, open ports nikalna).</div>
+    <div class="atk-eg">🎯 Eg: Company ki website ke subdomains nikalna.</div>
+  </div>
+  <div class="atk-card orange">
+    <span class="atk-icon">📰</span>
+    <div class="atk-name">WEBINT</div>
+    <div class="atk-desc">Web Intelligence (Surface aur Dark web se data nikalna).</div>
+    <div class="atk-eg">🎯 Eg: Leak hue passwords dhoondhna.</div>
+  </div>
+</div>
+
+<!-- Techniques -->
+<div class="sh reveal" id="sec-dorking"><span class="sh-ico">🔭</span><h3>Technique 1: Google Dorking — Advanced Google Search</h3><div class="sh-line"></div></div>
+
+<div class="hl blue reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li><strong>Google Dorking</strong> ka matlab hai Google ke special operators use karke hidden data dhoondhna.</li>
+    <li>Company ke confidential PDFs ya login pages nikalne ke liye use hota hai.</li>
+  </ul>
+</div>
+
+<p class="intro-p reveal"><strong>Basic & Advanced Dorks:</strong></p>
+
+<div class="dork-grid reveal">
+  <div class="dork">
+    <div class="dork-cmd">site:target.com</div>
+    <div class="dork-use">Sirf specific website ke results dekhne ke liye.</div>
+  </div>
+  <div class="dork">
+    <div class="dork-cmd">filetype:pdf "confidential"</div>
+    <div class="dork-use">Confidential PDFs dhoondhne ke liye.</div>
+  </div>
+  <div class="dork">
+    <div class="dork-cmd">inurl:admin</div>
+    <div class="dork-use">Admin panels dhoondhne ke liye.</div>
+  </div>
+  <div class="dork">
+    <div class="dork-cmd">intext:"password"</div>
+    <div class="dork-use">Webpages jisme "password" word likha ho.</div>
+  </div>
+</div>
+
+<!-- Email OSINT -->
+<div class="sh reveal" id="sec-email"><span class="sh-ico">📧</span><h3>Technique 2: Email Harvesting & Verification</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Email and Social Media OSINT is useful to collect target details.</li>
+  </ul>
+</p>
+
+<div class="blist reveal">
+  <div class="b blue">
+    <span class="bi">🔎</span>
+    <div class="bt"><strong>Hunter.io:</strong> <span class="d">Company domain daalo aur sabhi publicly available emails mil jayenge. <br>🎯 <em>Eg: Format dhoondhna jaise "firstname.lastname@company.com"</em></span></div>
+  </div>
+  <div class="b">
+    <span class="bi">⚙️</span>
+    <div class="bt"><strong>theHarvester:</strong> <span class="d">Emails, subdomains, IPs sab bulk me dhoondhne ka tool.</span></div>
+  </div>
+  <div class="b teal">
+    <span class="bi">🔵</span>
+    <div class="bt"><strong>LinkedIn OSINT:</strong> <span class="d">Target ki job, team structure, purani details nikalna.</span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">📸</span>
+    <div class="bt"><strong>Instagram EXIF:</strong> <span class="d">Photo se GPS data nikalna. <code>exiftool photo.jpg</code> se exact location pata lagti hai.</span></div>
+  </div>
+  <div class="b purple">
+    <span class="bi">👤</span>
+    <div class="bt"><strong>Username Tools:</strong> <span class="d"><strong>Sherlock</strong> ya <strong>Maigret</strong> se ek username ko 400+ platforms pe track karna. <br>🎯 <em>Eg: Agar kisi ka Insta pe 'Rahul123' hai, toh Twitter pe bhi wahi ho sakta hai.</em></span></div>
+  </div>
+</div>
+
+<!-- Shodan -->
+<div class="sh reveal" id="sec-shodan"><span class="sh-ico">🖥️</span><h3>Technique 4: Shodan — The Search Engine for Devices</h3><div class="sh-line"></div></div>
+
+<div class="hl red reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li><strong>Shodan</strong> internet-connected devices (webcams, servers, routers) ka search engine hai.</li>
+    <li>Isse open ports aur vulnerable devices seconds me mil jate hain.</li>
+  </ul>
+</div>
+
+<div class="codeblock reveal">
+<span class="cm"># Shodan Commands</span>
+<span class="ck">org:</span><span class="cs">"Target Company"</span> <span class="cm"># Company ke saare devices nikalna</span>
+<span class="ck">title:</span><span class="cs">"webcam"</span> <span class="cv">has_screenshot:true</span> <span class="cm"># Exposed webcams dekhna</span>
+<span class="ck">port:</span><span class="cs">3389</span> <span class="cv">os:"Windows"</span> <span class="cm"># Open RDP ports dhoondhna</span>
+</div>
+
+<!-- OSINT Tools -->
+<div class="sh reveal" id="sec-tools"><span class="sh-ico">🧰</span><h3>Complete OSINT Toolkit — Every Tool You Need</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">Here is the complete toolkit organized by category. Tools marked <strong>FREE</strong> are completely free. Tools marked <strong>FREEMIUM</strong> have free tiers with paid upgrades:</p>
+
+<!-- Collapsible: Reconnaissance & Discovery -->
+<div class="collapse-trigger reveal" onclick="toggleCollapse(this)">
+  <span>🔍 Reconnaissance & Discovery Tools</span>
+  <span class="ct-arrow">▼</span>
+</div>
+<div class="collapse-body">
+  <div class="tool-grid" style="margin-top:12px;">
+    <div class="tool-card">
+      <div class="tc-name">Maltego</div>
+      <span class="tc-tag both">FREEMIUM</span>
+      <div class="tc-desc">Visual link analysis tool. Maps relationships between people, domains, emails, IPs on an interactive graph. Industry standard for OSINT investigations. Think of it as a "mind map" of connections.</div>
+      <div class="tc-cmd">maltego (GUI app — Kali Linux)</div>
+    </div>
+    <div class="tool-card blue">
+      <div class="tc-name">Recon-ng</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Modular OSINT framework (like Metasploit but for reconnaissance). Has modules for WHOIS, email, social media, breaches. Automates complex multi-step recon workflows.</div>
+      <div class="tc-cmd">recon-ng → marketplace search all</div>
+    </div>
+    <div class="tool-card teal">
+      <div class="tc-name">SpiderFoot</div>
+      <span class="tc-tag both">FREEMIUM</span>
+      <div class="tc-desc">Automated OSINT scanner. Runs 200+ modules against a target automatically — building a complete profile. Has a web-based UI for easy visualization. Great for non-technical users.</div>
+      <div class="tc-cmd">python3 sf.py -l 127.0.0.1:5001</div>
+    </div>
+    <div class="tool-card orange">
+      <div class="tc-name">theHarvester</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Gathers email addresses, subdomains, IPs, employee names, and URLs from multiple public sources. Pre-installed on Kali. Perfect for initial domain reconnaissance.</div>
+      <div class="tc-cmd">theHarvester -d target.com -b all</div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: People & Username Tools -->
+<div class="collapse-trigger reveal" onclick="toggleCollapse(this)" style="margin-top:8px;">
+  <span>👤 People & Username Search Tools</span>
+  <span class="ct-arrow">▼</span>
+</div>
+<div class="collapse-body">
+  <div class="tool-grid" style="margin-top:12px;">
+    <div class="tool-card purple">
+      <div class="tc-name">Sherlock</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Hunts usernames across 400+ social platforms simultaneously. Enter one username → find every platform that person uses. People reuse usernames — this links everything.</div>
+      <div class="tc-cmd">sherlock username_here</div>
+    </div>
+    <div class="tool-card">
+      <div class="tc-name">Maigret</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Like Sherlock but searches 2500+ sites. Extracts profile data, analyzes username patterns, and generates detailed HTML reports with all found accounts.</div>
+      <div class="tc-cmd">maigret username_here --html</div>
+    </div>
+    <div class="tool-card blue">
+      <div class="tc-name">Holehe</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Checks if an email address is registered on 120+ websites WITHOUT alerting the target. Uses password reset APIs to check registration — completely passive and stealthy.</div>
+      <div class="tc-cmd">holehe email@target.com</div>
+    </div>
+    <div class="tool-card red">
+      <div class="tc-name">PhoneInfoga</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Phone number OSINT. Scans phone numbers to find carrier, location, line type, and linked social accounts. Works internationally. Has both CLI and web UI.</div>
+      <div class="tc-cmd">phoneinfoga scan -n +91XXXXXXXXXX</div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Infrastructure & Technical OSINT -->
+<div class="collapse-trigger reveal" onclick="toggleCollapse(this)" style="margin-top:8px;">
+  <span>🏗️ Infrastructure & Technical OSINT Tools</span>
+  <span class="ct-arrow">▼</span>
+</div>
+<div class="collapse-body">
+  <div class="tool-grid" style="margin-top:12px;">
+    <div class="tool-card red">
+      <div class="tc-name">Shodan</div>
+      <span class="tc-tag both">FREEMIUM</span>
+      <div class="tc-desc">Internet device search engine. Find exposed servers, cameras, SCADA systems, databases. Shows open ports, software versions, and known vulnerabilities.</div>
+      <div class="tc-cmd">shodan search "org:TargetCorp"</div>
+    </div>
+    <div class="tool-card">
+      <div class="tc-name">Censys / Fofa</div>
+      <span class="tc-tag both">FREEMIUM</span>
+      <div class="tc-desc">Like Shodan but indexes SSL certificates deeply. Great for subdomain discovery via Certificate Transparency. Censys is U.S.-based; Fofa is China-based (different data sources).</div>
+      <div class="tc-cmd">search.censys.io</div>
+    </div>
+    <div class="tool-card teal">
+      <div class="tc-name">Amass / Subfinder</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Subdomain enumeration tools. Amass is comprehensive (but slow), Subfinder is fast. Find hidden subdomains that may have weaker security — dev, staging, internal, API endpoints.</div>
+      <div class="tc-cmd">amass enum -d target.com -passive</div>
+    </div>
+    <div class="tool-card yellow">
+      <div class="tc-name">WHOIS / Reverse WHOIS</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Domain registration data — owner name, email, registrar, creation date. Reverse WHOIS finds ALL domains registered by the same email/person. Reveals shell companies and side projects.</div>
+      <div class="tc-cmd">whois target.com</div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Image & Location OSINT -->
+<div class="collapse-trigger reveal" onclick="toggleCollapse(this)" style="margin-top:8px;">
+  <span>📸 Image, Video & Location OSINT Tools</span>
+  <span class="ct-arrow">▼</span>
+</div>
+<div class="collapse-body">
+  <div class="tool-grid" style="margin-top:12px;">
+    <div class="tool-card orange">
+      <div class="tc-name">ExifTool</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Extracts hidden metadata from images, videos, PDFs, documents. Reveals GPS coordinates, camera model, software used, timestamps, author info. The #1 metadata tool.</div>
+      <div class="tc-cmd">exiftool -v image.jpg</div>
+    </div>
+    <div class="tool-card purple">
+      <div class="tc-name">PimEyes</div>
+      <span class="tc-tag paid">PAID</span>
+      <div class="tc-desc">AI-powered face recognition search engine. Upload a photo → find all public photos of that person across the internet. Controversial but extremely powerful for finding people.</div>
+      <div class="tc-cmd">pimeyes.com (web only)</div>
+    </div>
+    <div class="tool-card">
+      <div class="tc-name">Google Lens</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Visual search by Google. Upload any image → identify objects, locations, text, similar images. Use for reverse image search from mobile. Reveals where a photo was taken.</div>
+      <div class="tc-cmd">lens.google.com</div>
+    </div>
+    <div class="tool-card blue">
+      <div class="tc-name">Wayback Machine</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Internet Archive. See historical versions of any website — find deleted pages, old employee directories, removed products, or past data leaks. The internet's "time machine."</div>
+      <div class="tc-cmd">web.archive.org/web/*/target.com</div>
+    </div>
+  </div>
+</div>
+
+<!-- Collapsible: Breach & Dark Web Tools -->
+<div class="collapse-trigger reveal" onclick="toggleCollapse(this)" style="margin-top:8px;">
+  <span>💧 Breach Data & Dark Web OSINT Tools</span>
+  <span class="ct-arrow">▼</span>
+</div>
+<div class="collapse-body">
+  <div class="tool-grid" style="margin-top:12px;">
+    <div class="tool-card red">
+      <div class="tc-name">HaveIBeenPwned</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Check if an email appears in known data breaches. Created by security researcher Troy Hunt. Shows which breaches exposed the email, when, and what data types were leaked.</div>
+      <div class="tc-cmd">haveibeenpwned.com</div>
+    </div>
+    <div class="tool-card yellow">
+      <div class="tc-name">Dehashed</div>
+      <span class="tc-tag paid">PAID</span>
+      <div class="tc-desc">Search breach databases by email, username, IP, name, phone, or password hash. Shows actual leaked data including hashed/plaintext passwords. Essential for credential OSINT.</div>
+      <div class="tc-cmd">dehashed.com</div>
+    </div>
+    <div class="tool-card">
+      <div class="tc-name">Intelligence X</div>
+      <span class="tc-tag both">FREEMIUM</span>
+      <div class="tc-desc">Searches the dark web, paste sites, and leaked databases. Archives content from Tor, I2P, and public paste sites. Good for finding mentions of a target in underground forums.</div>
+      <div class="tc-cmd">intelx.io</div>
+    </div>
+    <div class="tool-card purple">
+      <div class="tc-name">OSINT Framework</div>
+      <span class="tc-tag free">FREE</span>
+      <div class="tc-desc">Not a tool — but a visual map of EVERY OSINT tool organized by category. The best starting point for any investigation. Bookmark this immediately.</div>
+      <div class="tc-cmd">osintframework.com</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider reveal"></div>
+
+<!-- ══════════════════════════════════════
+     PART 3 — ADVANCED TRACING
+══════════════════════════════════════ -->
+<div id="part3" class="part-banner p3 reveal">
+  <div class="pb-num">03</div>
+  <div class="pb-info">
+    <div class="pb-label">PART THREE</div>
+    <div class="pb-title">Advanced Profile Tracing<br>& Real Case Studies</div>
+  </div>
+</div>
+
+<div class="sh reveal" id="sec-profile"><span class="sh-ico">🎯</span><h3>Building a Complete Target Profile</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Alag-alag OSINT sources ko milakar ek complete profile banti hai.</li>
+    <li>Ek data point se kuch nahi hota, par 50 connect karke pura sach saamne aata hai.</li>
+  </ul>
+</p>
+
+<div class="blist reveal">
+  <div class="b">
+    <span class="bi">👤</span>
+    <div class="bt"><strong>Personal Details:</strong> <span class="d">Naam, DOB (FB se), address, phone, aur emails dhoondhna.</span></div>
+  </div>
+  <div class="b blue">
+    <span class="bi">🏢</span>
+    <div class="bt"><strong>Professional Info:</strong> <span class="d">Job, company, team aur skills (LinkedIn se).</span></div>
+  </div>
+  <div class="b orange">
+    <span class="bi">🌐</span>
+    <div class="bt"><strong>Digital Footprint:</strong> <span class="d">Social media accounts, domain names, aur dark web leaks.</span></div>
+  </div>
+  <div class="b purple">
+    <span class="bi">🗺️</span>
+    <div class="bt"><strong>Location Tracking:</strong> <span class="d">Ghar ka address, gym, aur daily schedule (Instagram check-ins se).</span></div>
+  </div>
+</div>
+
+<!-- Advanced Techniques -->
+<div class="sh reveal" id="sec-adv-tech"><span class="sh-ico">🔬</span><h3>Advanced OSINT Techniques</h3><div class="sh-line"></div></div>
+
+<div class="two-col reveal">
+  <div class="card">
+    <div class="card-title" style="color:var(--blue)">🖼️ Reverse Image Analysis</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔍</span><div class="bt"><span class="d"><strong>Google Reverse Image:</strong> Right-click → "Search image" — find where else a photo appears online, often revealing real identity</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🤖</span><div class="bt"><span class="d"><strong>PimEyes:</strong> AI face search — finds all public photos of a person across the internet using facial recognition</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📍</span><div class="bt"><span class="d"><strong>GeoGuessr method:</strong> Use landmarks, signs, road markings, vegetation, sun position to determine photo location</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📷</span><div class="bt"><span class="d"><strong>EXIF extraction:</strong> <code>exiftool -gps* photo.jpg</code> reveals exact GPS coordinates from unstripped photos</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔎</span><div class="bt"><span class="d"><strong>FotoForensics:</strong> Error Level Analysis (ELA) detects Photoshopped/manipulated images — verify if photos are fake</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--purple)">🔗 Infrastructure Mapping</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🌐</span><div class="bt"><span class="d"><strong>Subdomain enumeration:</strong> <code>amass enum -d target.com</code> and <code>subfinder -d target.com</code> find all subdomains</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔒</span><div class="bt"><span class="d"><strong>Certificate Transparency:</strong> <code>crt.sh/?q=%.target.com</code> reveals ALL SSL certificates — including hidden subdomains</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📧</span><div class="bt"><span class="d"><strong>DNS records:</strong> MX records reveal email provider, SPF/DMARC records show email security posture. <code>dig target.com ANY</code></span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔌</span><div class="bt"><span class="d"><strong>ASN lookup:</strong> Find ALL IP ranges owned by an organization using BGP data. <code>whois -h whois.radb.net -- '-i origin AS####'</code></span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🗄️</span><div class="bt"><span class="d"><strong>Tech stack detection:</strong> BuiltWith, Wappalyzer, WhatWeb reveal frameworks, CMS, CDN, analytics of any website</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="two-col reveal">
+  <div class="card">
+    <div class="card-title" style="color:var(--orange)">💾 Breach Data Analysis</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🗃️</span><div class="bt"><span class="d"><strong>Check breaches:</strong> HaveIBeenPwned (free), Dehashed (paid), Intelligence X, Snusbase for target emails & domains</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔑</span><div class="bt"><span class="d"><strong>Password patterns:</strong> Leaked passwords reveal patterns — people use variations. "Summer2023!" → "Winter2024!" is predictable</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📋</span><div class="bt"><span class="d"><strong>Credential stuffing risk:</strong> <code>employee@company.com</code> + old leaked password = potentially valid login on other services</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--red)">🕳️ Dark Web OSINT</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🧅</span><div class="bt"><span class="d"><strong>Tor search engines:</strong> Ahmia.fi indexes .onion sites — search for company name, domain, or emails on dark web forums</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📡</span><div class="bt"><span class="d"><strong>Dark web monitoring:</strong> Flare, Recorded Future, DarkOwl — enterprise tools that alert when company data appears on dark forums</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">💰</span><div class="bt"><span class="d"><strong>Paste sites:</strong> Pastebin, Ghostbin, Rentry — data dumps appear here first. Search: <code>site:pastebin.com "target.com"</code></span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Case Studies -->
+<div class="sh reveal" id="sec-case"><span class="sh-ico">📁</span><h3>Real-World OSINT & Social Engineering Case Studies</h3><div class="sh-line"></div></div>
+
+<div class="case-study reveal">
+  <div class="cs-title">🔵 Case Study 1: Twitter VIP Account Takeover (2020)</div>
+  <div class="cs-meta">
+    <span class="cs-chip target">Target: Twitter Inc.</span>
+    <span class="cs-chip method">Method: Vishing + Pretexting</span>
+    <span class="cs-chip result">Result: 130 accounts hijacked</span>
+    <span class="cs-chip impact">Impact: $120K BTC stolen</span>
+  </div>
+  <div class="cs-body">
+    <ul>
+      <li><strong>Kya Hua:</strong> 17-22 saal ke hackers ne Twitter IT support bankar employees ko call kiya.</li>
+      <li><strong>OSINT:</strong> LinkedIn se employees dhoondhe aur unka VPN software pata lagaya.</li>
+      <li><strong>Attack:</strong> Fake login page par login karwaya aur admin access le liya.</li>
+      <li><strong>Lesson:</strong> Caller ki identity hamesha verify karo (Cross-check karo).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="case-study reveal">
+  <div class="cs-title">🟠 Case Study 2: MGM Resorts — $100 Million Hack (2023)</div>
+  <div class="cs-meta">
+    <span class="cs-chip target">Target: MGM Resorts International</span>
+    <span class="cs-chip method">Method: Vishing (10-minute call)</span>
+    <span class="cs-chip result">Result: Complete IT shutdown</span>
+    <span class="cs-chip impact">Impact: $100M+ loss</span>
+  </div>
+  <div class="cs-body">
+    <ul>
+      <li><strong>Kya Hua:</strong> Ek hacker ne MGM ke employee ka LinkedIn profile check kiya aur IT helpdesk ko call kiya.</li>
+      <li><strong>Attack:</strong> Employee ki fake identity banakar helpdesk ko bola ki MFA (2-factor) reset kardo.</li>
+      <li><strong>Impact:</strong> MGM ko apne saare hotel aur casino systems 10 din tak band karne pade.</li>
+      <li><strong>Lesson:</strong> Sirf 10-minute ki ek fake call ne $100M ka loss kar diya.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="case-study reveal">
+  <div class="cs-title">🟢 Case Study 3: Bellingcat — MH17 Investigation (OSINT Masterclass)</div>
+  <div class="cs-meta">
+    <span class="cs-chip target">Target: Russian military personnel</span>
+    <span class="cs-chip method">Method: Pure OSINT (photos, VK, GeoINT)</span>
+    <span class="cs-chip result">Result: Full crew identities revealed</span>
+    <span class="cs-chip impact">Impact: Used in international prosecution</span>
+  </div>
+  <div class="cs-body">
+    <strong>What happened:</strong> Investigative journalists at <strong>Bellingcat</strong> used ONLY open-source intelligence to identify the Russian military unit and individual crew members responsible for shooting down Malaysia Airlines Flight MH17 in 2014, killing 298 people.<br><br>
+    <strong>Techniques Used:</strong> (1) Geolocated photos of a Russian BUK missile launcher on social media using road markings and building architectural details. (2) Cross-referenced with VK.com (Russian Facebook) profiles of military personnel. (3) Used leaked Russian phone directories to match military IDs with real names. (4) Tracked the missile convoy's movement through citizen-uploaded photos posted on social media.<br><br>
+    <strong>🔑 Lesson:</strong> Even military operations leave digital footprints. A single geotagged photo or casual social media post can unravel an entire covert operation. This investigation was later used by international prosecutors — <strong>proving OSINT can deliver court-admissible evidence</strong>.
+  </div>
+</div>
+
+<div class="case-study reveal">
+  <div class="cs-title">🔴 Case Study 4: Kevin Mitnick — The Art of Deception</div>
+  <div class="cs-meta">
+    <span class="cs-chip target">Target: Motorola, Nokia, Sun Microsystems</span>
+    <span class="cs-chip method">Method: Pretexting + Vishing</span>
+    <span class="cs-chip result">Result: Source code access</span>
+    <span class="cs-chip impact">Impact: FBI's Most Wanted</span>
+  </div>
+  <div class="cs-body">
+    <strong>What happened:</strong> Kevin Mitnick, history's most famous hacker, rarely used technical exploits. His primary weapon was the <strong>telephone</strong>. He would research target companies, learn corporate jargon and internal processes, then call employees pretending to be other employees, vendors, or executives.<br><br>
+    <strong>Sample Script:</strong> "Hi, I'm Tom from the Denver office — I need to access the source code repository because I'm presenting to the client tomorrow and my VPN isn't working. Can you reset my access real quick? My manager Mike approved it."<br><br>
+    <strong>Why it worked:</strong> He used real employee names (researched beforehand), referenced real internal processes, created urgency ("presenting tomorrow"), and invoked authority ("Mike approved"). The target felt helping was the right thing to do.<br><br>
+    <strong>🔑 Lesson:</strong> Always verify identity through a <strong>callback to a known official number</strong>, not the number provided by the caller. Mitnick later became a security consultant and said: "I hacked people, not computers."
+  </div>
+</div>
+
+<div class="case-study reveal">
+  <div class="cs-title">🟣 Case Study 5: Uber Breach — A Teenager's Triumph (2022)</div>
+  <div class="cs-meta">
+    <span class="cs-chip target">Target: Uber Technologies</span>
+    <span class="cs-chip method">Method: MFA Fatigue + Social Engineering</span>
+    <span class="cs-chip result">Result: Full internal access</span>
+    <span class="cs-chip impact">Impact: Complete system compromise</span>
+  </div>
+  <div class="cs-body">
+    <strong>What happened:</strong> An 18-year-old hacker repeatedly sent MFA push notifications to an Uber employee's phone (known as "<strong>MFA fatigue attack</strong>"). After bombarding the victim with dozens of approval requests over an hour, the attacker contacted the employee via WhatsApp, pretending to be Uber IT: "I need you to accept the push notification to fix the issue."<br><br>
+    <strong>The employee accepted out of frustration + the social engineering message.</strong> The attacker got in, found credentials for Uber's internal admin tools stored in a PowerShell script, and gained access to the entire company infrastructure — Slack, AWS, Google Workspace, and more.<br><br>
+    <strong>🔑 Lesson:</strong> MFA alone isn't enough. Modern MFA fatigue attacks combine <strong>technical bombardment + social engineering</strong>. Companies need number-matching MFA (where you must enter a specific code, not just click "Approve").
+  </div>
+</div>
+
+<!-- Profile Tracing Workflow -->
+<div class="sh reveal" id="sec-workflow"><span class="sh-ico">🗺️</span><h3>Complete OSINT Profile Tracing — Step by Step Workflow</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>Ek complete OSINT investigation ka step-by-step process:</li>
+  </ul>
+</p>
+
+<div class="steps reveal">
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">PHASE 01</span>
+    <div class="step-content">
+      <strong>🎯 Define Scope</strong>
+      <p>Target kaun hai aur kya data chahiye, yeh pehle decide karo.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">PHASE 02</span>
+    <div class="step-content">
+      <strong>🔎 Passive Reconnaissance</strong>
+      <p>Google Dorking, WHOIS, aur LinkedIn search (bina target ko pata chale).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">PHASE 03</span>
+    <div class="step-content">
+      <strong>👥 Social Media Deep Dive</strong>
+      <p>Sherlock se usernames nikalna, purane posts aur photos check karna.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">PHASE 04</span>
+    <div class="step-content">
+      <strong>💧 Breach & Leaks</strong>
+      <p>HaveIBeenPwned ya Dehashed pe leak hue passwords dhoondhna.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-dot"></div>
+    <span class="step-num">PHASE 05</span>
+    <div class="step-content">
+      <strong>📊 Reporting</strong>
+      <p>Saara data ek jagah compile karna aur report banana.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider reveal"></div>
+
+<!-- ══════════════════════════════════════
+     PART 4 — DEFENSE, LABS & TIPS
+══════════════════════════════════════ -->
+<div id="part4" class="part-banner p4 reveal">
+  <div class="pb-num">04</div>
+  <div class="pb-info">
+    <div class="pb-label">PART FOUR</div>
+    <div class="pb-title">Defense Strategies, Hands-On Labs<br>& Expert Pro Tips</div>
+  </div>
+</div>
+
+<!-- Defense Against SE & OSINT -->
+<div class="sh reveal" id="sec-defense"><span class="sh-ico">🛡️</span><h3>How to Defend Against Social Engineering & OSINT</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">
+  <ul style="margin-left: 20px; color: var(--muted); font-size: 15.5px; line-height: 1.8;">
+    <li>In attacks se bachne ke liye ye basic steps follow karein:</li>
+  </ul>
+</p>
+
+<div class="two-col reveal">
+  <div class="card">
+    <div class="card-title" style="color:var(--green)">🧑 Personal Defense</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔐</span><div class="bt"><span class="d"><strong>Unique Passwords:</strong> Har account ka alag password.</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📱</span><div class="bt"><span class="d"><strong>Enable MFA:</strong> 2-Factor authentication ON rakhein.</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📸</span><div class="bt"><span class="d"><strong>Remove Metadata:</strong> Photo upload se pehle GPS data hatayein.</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🎭</span><div class="bt"><span class="d"><strong>Verify First:</strong> Kisi suspicious call pe turant trust na karein.</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--blue)">🏢 Company Defense</div>
+    <div class="blist" style="gap:6px;">
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📚</span><div class="bt"><span class="d"><strong>Security Training:</strong> Employees ko regular training dena.</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📞</span><div class="bt"><span class="d"><strong>Callback Verify:</strong> Helpdesk call wapas karke verify kare.</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">🔑</span><div class="bt"><span class="d"><strong>Strong MFA:</strong> OTP wala MFA use karna (not just 'Approve').</span></div></div>
+      <div class="b" style="padding:10px 14px;font-size:13.5px;"><span class="bi" style="font-size:15px;">📊</span><div class="bt"><span class="d"><strong>OSINT Audits:</strong> Apni company ka khud OSINT check karna.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- OpSec -->
+<div class="hl purple reveal" style="margin-top:16px;">
+  <strong>🔐 OpSec — Protect Yourself While Doing OSINT:</strong><br><br>
+  If you're <strong>conducting OSINT</strong> (even legally), you need Operational Security to avoid leaving tracks:<br>
+  • Always use a <strong>VPN or Tor</strong> when browsing target websites — your IP gets logged in their web server<br>
+  • Use a <strong>clean browser profile</strong> (no personal logins, separate Firefox profile) for all OSINT research<br>
+  • Never contact the target from <strong>personal accounts</strong> — creates attribution back to you<br>
+  • Use <strong>sock puppet accounts</strong> (fake identities) for social media investigation — never your real profiles<br>
+  • For authorized pen tests: get <strong>written scope agreement</strong> before ANY OSINT work — keep it with you always
+</div>
+
+<!-- Hands-On Labs -->
+<div class="sh reveal" id="sec-labs"><span class="sh-ico">🧪</span><h3>Hands-On Practice Labs — Try It Yourself</h3><div class="sh-line"></div></div>
+
+<p class="intro-p reveal">Theory without practice means nothing. Here are <strong>completely legal, ethical labs</strong> you can do right now to build real OSINT skills. All exercises use public data or your own data — no unauthorized access involved:</p>
+
+<div class="lab-section reveal">
+  <div class="lab-title">Lab 1: OSINT Yourself — Personal Exposure Audit</div>
+  <div class="lab-desc">Find out how much a stranger can learn about YOU from public sources. This is completely legal (it's your own data) and will probably shock you.</div>
+  <ol class="lab-steps">
+    <li>Google your full name in quotes: <code>"Your Full Name"</code> — note every result on the first 3 pages</li>
+    <li>Google your email address and phone number separately — check what comes up</li>
+    <li>Run <code>sherlock YourUsername</code> on your most-used username — see all linked accounts</li>
+    <li>Visit haveibeenpwned.com and enter your email — check which breaches exposed your data</li>
+    <li>Download a photo you've shared online and run <code>exiftool photo.jpg</code> — check for GPS data</li>
+    <li>Review your social media privacy settings on Facebook, Instagram, LinkedIn — lock down what's public</li>
+    <li>Write a report: what could an attacker learn about you? What should you fix?</li>
+  </ol>
+</div>
+
+<div class="lab-section reveal">
+  <div class="lab-title">Lab 2: Company Reconnaissance — Google Dorking Practice</div>
+  <div class="lab-desc">Practice Google Dorking on publicly available bug bounty targets (companies that ALLOW security testing). Use companies listed on hackerone.com or bugcrowd.com.</div>
+  <ol class="lab-steps">
+    <li>Pick a bug bounty target from hackerone.com (e.g., a company with a public program)</li>
+    <li>Run: <code>site:target.com filetype:pdf</code> — find all indexed PDFs. Any confidential ones?</li>
+    <li>Run: <code>site:target.com inurl:admin OR inurl:login</code> — find admin/login pages</li>
+    <li>Run: <code>site:github.com "target.com" api_key OR password</code> — check for leaked secrets</li>
+    <li>Use <code>crt.sh/?q=%.target.com</code> to find all subdomains via certificate transparency</li>
+    <li>Run <code>whois target.com</code> — note the registrant info, creation date, and nameservers</li>
+    <li>Document all findings. If you find actual vulnerabilities → report them through the bug bounty program!</li>
+  </ol>
+</div>
+
+<div class="lab-section reveal">
+  <div class="lab-title">Lab 3: Social Media OSINT — Username Tracking</div>
+  <div class="lab-desc">Practice linking accounts across platforms using username analysis. Use a consenting friend's username (with their permission) or a public figure's known username.</div>
+  <ol class="lab-steps">
+    <li>Choose a public figure's known social media username</li>
+    <li>Install Sherlock: <code>pip install sherlock-project</code></li>
+    <li>Run: <code>sherlock target_username --print-found</code> — note all platforms found</li>
+    <li>Visit each found profile — collect bio info, location, links, posting patterns</li>
+    <li>Try variations of the username (add numbers, underscores) — <code>sherlock user123 user_123</code></li>
+    <li>Note the timestamp patterns of their posts — can you determine their timezone and daily routine?</li>
+    <li>Compile a profile: what could you learn about this person from usernames alone?</li>
+  </ol>
+</div>
+
+<div class="lab-section reveal">
+  <div class="lab-title">Lab 4: Metadata Analysis — Photo Intelligence</div>
+  <div class="lab-desc">Learn to extract hidden intelligence from photos. Use photos you've taken yourself to practice safely.</div>
+  <ol class="lab-steps">
+    <li>Take 3 photos with your phone (with location services enabled)</li>
+    <li>Transfer them to your computer (don't use social media — it strips metadata)</li>
+    <li>Install ExifTool: <code>sudo apt install exiftool</code> (Kali/Ubuntu)</li>
+    <li>Run: <code>exiftool photo.jpg</code> — observe ALL metadata fields (GPS, device, time, etc.)</li>
+    <li>Extract just GPS: <code>exiftool -gps* photo.jpg</code> — paste coordinates into Google Maps</li>
+    <li>Now strip all metadata: <code>exiftool -all= photo.jpg</code> — run exiftool again to verify it's clean</li>
+    <li>Understand: anyone you email/share unstripped photos with can track your exact location</li>
+  </ol>
+</div>
+
+<div class="divider reveal"></div>
+
+<!-- ═══════ TIPS & TRICKS ═══════ -->
+<div class="tips-section reveal" id="sec-tips">
+  <div class="tips-title">🏆 Pro Tips & Tricks — Expert Level</div>
+  <div class="tips-sub">Hard-earned lessons from real OSINT investigators and social engineers. These will immediately level up your skills.</div>
+
+  <div class="blist">
+    <div class="b">
+      <span class="bi">💡</span>
+      <div class="bt"><strong>Tip 1 — Always OSINT Before SE:</strong> <span class="d">The more personalized your pretext, the higher the success rate. Mentioning the target's colleague's name, their last project, or even their dog's name from Instagram makes you instantly credible. Cold calls fail; researched calls succeed.</span></div>
+    </div>
+    <div class="b blue">
+      <span class="bi">🔍</span>
+      <div class="bt"><strong>Tip 2 — Old Cached Pages are Gold:</strong> <span class="d">Google Cache, Wayback Machine, and Bing Cache store old versions of pages. Companies accidentally post then delete sensitive info. <code>cache:target.com/employees</code> in Google may show deleted employee directories with names and emails.</span></div>
+    </div>
+    <div class="b orange">
+      <span class="bi">📋</span>
+      <div class="bt"><strong>Tip 3 — Job Postings Reveal Stack:</strong> <span class="d">Job ads tell you exactly what technologies a company uses. "Must know Kubernetes + Terraform + AWS + Splunk" tells an attacker the exact defensive stack. Archive job posts — they're removed after the position is filled.</span></div>
+    </div>
+    <div class="b red">
+      <span class="bi">📧</span>
+      <div class="bt"><strong>Tip 4 — Email Headers Never Lie:</strong> <span class="d">In suspicious emails, check full headers (View Source). Reveals sending server IP, actual origin domain, mail relay path. Compare with the claimed sender to spot fakes. <code>Received: from</code> lines show the true path.</span></div>
+    </div>
+    <div class="b teal">
+      <span class="bi">🌳</span>
+      <div class="bt"><strong>Tip 5 — Certificate Transparency:</strong> <span class="d"><code>crt.sh/?q=%.target.com</code> shows ALL SSL certificates ever issued for a domain — including subdomains like dev.target.com, staging-api.target.com, internal.target.com that were never meant to be discovered.</span></div>
+    </div>
+    <div class="b purple">
+      <span class="bi">🤳</span>
+      <div class="bt"><strong>Tip 6 — Photo Reflections:</strong> <span class="d">Expert OSINT investigators examine sunglasses, windows, mirrors, and shiny surfaces in photos for reflections. These reflections can reveal other people, screen contents, room layouts, and location clues that the photographer didn't intend to share.</span></div>
+    </div>
+    <div class="b yellow">
+      <span class="bi">🐙</span>
+      <div class="bt"><strong>Tip 7 — GitHub is a Goldmine:</strong> <span class="d">Search: <code>"target.com" password</code>, <code>"@company.com" api_key</code>, <code>"company" SECRET_KEY</code>. Developers accidentally commit API keys, database credentials, and internal URLs daily. Use truffleHog or gitleaks for automated scanning.</span></div>
+    </div>
+    <div class="b">
+      <span class="bi">📱</span>
+      <div class="bt"><strong>Tip 8 — WhatsApp OSINT:</strong> <span class="d">Save a phone number → check WhatsApp for profile picture + "About" text + "Last Seen" status. Even privacy-conscious users often forget WhatsApp settings. Reverse image search their display picture for identity correlation.</span></div>
+    </div>
+    <div class="b blue">
+      <span class="bi">⏰</span>
+      <div class="bt"><strong>Tip 9 — Timestamp Pattern Analysis:</strong> <span class="d">When someone posts on social media reveals timezone, work hours, sleep patterns, and routine. Active 9-5 IST on weekdays = likely office worker in India. Active 2-6 AM = likely in a different timezone or night shift.</span></div>
+    </div>
+    <div class="b orange">
+      <span class="bi">🛡️</span>
+      <div class="bt"><strong>Tip 10 — Defensive OSINT Audit:</strong> <span class="d">Google yourself + email + phone. Check HaveIBeenPwned. Shodan-search your home IP. Run Sherlock on your usernames. If YOU can find it — so can an attacker. Fix everything you discover. Do this quarterly.</span></div>
+    </div>
+    <div class="b red">
+      <span class="bi">📞</span>
+      <div class="bt"><strong>Tip 11 — The Golden Rule of SE Defense:</strong> <span class="d"><strong>VERIFY, THEN TRUST.</strong> If someone claiming "IT support" calls — hang up and call IT's KNOWN official number. If you get an email from your "CEO" — call the CEO directly. Never trust the contact info provided in the suspicious communication itself.</span></div>
+    </div>
+    <div class="b teal">
+      <span class="bi">🎓</span>
+      <div class="bt"><strong>Tip 12 — Practice Legally:</strong> <span class="d">Start by OSINT-ing yourself. Then practice on consenting friends. Use bug bounty platforms (HackerOne, Bugcrowd) for real-world practice. Never OSINT anyone without authorization or legitimate purpose. <strong>Ethics first, always.</strong></span></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="footer">
+  <div class="ft-chips">
+    <span class="ft-chip">✅ Social Engineering Psychology</span>
+    <span class="ft-chip">✅ 12 Attack Types</span>
+    <span class="ft-chip">✅ Complete OSINT Toolkit (20+ Tools)</span>
+    <span class="ft-chip">✅ Google & Shodan Dorking</span>
+    <span class="ft-chip">✅ 5 Real Case Studies</span>
+    <span class="ft-chip">✅ Profile Tracing Workflow</span>
+    <span class="ft-chip">✅ 4 Hands-On Labs</span>
+    <span class="ft-chip">✅ Defense Strategies</span>
+    <span class="ft-chip">✅ OpSec Techniques</span>
+    <span class="ft-chip">✅ 12 Pro Tips</span>
+  </div>
+
+  <div class="se-text">
+    &gt; HUMANS ARE THE WEAKEST LINK IN EVERY SECURITY CHAIN &gt; KNOW THE ATTACK TO BUILD THE DEFENSE &gt;_
+  </div>
+
+  <div class="glitch-wrap">
+    <span class="glitch" data-text="KEEP LEARNING KEEP HACKING">KEEP LEARNING KEEP HACKING</span>
+  </div>
+
+  <div class="se-text" style="margin-top:12px;margin-bottom:28px;">
+    [ MODULE 08 COMPLETE ] &nbsp;·&nbsp; OSINT + SOCIAL ENGINEERING &nbsp;·&nbsp; STAY ETHICAL &nbsp;·&nbsp; HACK RESPONSIBLY █
+  </div>
+
+  <div class="ft-logo">
+    <img src="https://upskill.tutedude.com/dashboard/svg/tutedude-logo.svg" alt="TuteDude"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span style="display:none;font-family:var(--head);font-size:20px;font-weight:800;color:#7fff60;">TuteDude</span>
+  </div>
+  <div class="ft-course">upskill.tutedude.com &nbsp;·&nbsp; Ethical Hacking Course &nbsp;·&nbsp; Module 08</div>
+</footer>
+
+<script>
+/* ═══════════════════════════
+   SCROLL REVEAL
+═══════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.05 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ═══════════════════════════
+   READING PROGRESS BAR
+═══════════════════════════ */
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+  const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const progress = (scrollTop / scrollHeight) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+
+  // Scroll to top button
+  const btn = document.getElementById('scrollTop');
+  if (scrollTop > 600) btn.classList.add('show');
+  else btn.classList.remove('show');
+});
+
+/* ═══════════════════════════
+   DARK MODE TOGGLE
+═══════════════════════════ */
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌗';
+  localStorage.setItem('theme', next);
+}
+// Load saved theme
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeToggle').textContent = '☀️';
+  }
+})();
+
+/* ═══════════════════════════
+   TABLE OF CONTENTS
+═══════════════════════════ */
+function toggleToc() {
+  document.getElementById('tocPanel').classList.toggle('open');
+  document.getElementById('tocOverlay').classList.toggle('open');
+}
+
+/* ═══════════════════════════
+   COLLAPSIBLE SECTIONS
+═══════════════════════════ */
+function toggleCollapse(trigger) {
+  trigger.classList.toggle('open');
+  const body = trigger.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+/* ═══════════════════════════
+   KEYBOARD SHORTCUTS
+═══════════════════════════ */
+document.addEventListener('keydown', (e) => {
+  // Press 'd' for dark mode
+  if (e.key === 'd' && !e.ctrlKey && !e.metaKey && e.target === document.body) {
+    toggleTheme();
+  }
+  // Press 't' for TOC
+  if (e.key === 't' && !e.ctrlKey && !e.metaKey && e.target === document.body) {
+    toggleToc();
+  }
+  // Escape to close TOC
+  if (e.key === 'Escape') {
+    document.getElementById('tocPanel').classList.remove('open');
+    document.getElementById('tocOverlay').classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>

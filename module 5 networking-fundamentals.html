@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Module 4 — Networking Fundamentals | TuteDude</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* 🔥 HERO ANIMATION */
+.hero-h1{animation:fadeUp .8s ease;}
+.hero-sub{animation:fadeUp 1s ease;}
+.hero-chips{animation:fadeUp 1.2s ease;}
+
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+/* ─── TOKENS ─────────────────────────────────── */
+:root{
+  --bg:      #060b12;
+  --bg1:     #0a1220;
+  --bg2:     #0e1a2e;
+  --cyan:    #00e5ff;
+  --cyan2:   #00b4cc;
+  --green:   #00ff88;
+  --orange:  #ff7b00;
+  --red:     #ff2f5b;
+  --yellow:  #ffd166;
+  --muted:   #3a5570;
+  --dim:     #162030;
+  --text:    #cce8ff;
+  --text2:   #7aa0be;
+  --border:  rgba(0,229,255,.12);
+  --glow-c:  0 0 20px rgba(0,229,255,.35);
+  --glow-o:  0 0 20px rgba(255,123,0,.35);
+  --glow-g:  0 0 20px rgba(0,255,136,.3);
+}
+
+/* ─── RESET ──────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  width:100%;
+  height:100%;
+  overflow:auto;
+  flex:1;
+  overflow-y:auto;
+  height:100%;
+  background:var(--bg);
+  font-family:'DM Sans',sans-serif;
+  color:var(--text);
+  font-size:15px;
+}
+
+/* ─── SCANLINES ──────────────────────────────── */
+body::after{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:9990;
+  background:repeating-linear-gradient(
+    0deg,transparent,transparent 3px,
+    rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px
+  );
+}
+
+/* ─── BG CANVAS ──────────────────────────────── */
+#cvs{position:fixed;inset:0;z-index:0;}
+
+/* ─── CORNER DECO ────────────────────────────── */
+.corner{position:fixed;z-index:5;width:60px;height:60px;pointer-events:none;}
+.corner.tl{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);}
+.corner.tr{top:0;right:0;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan);}
+.corner.bl{bottom:0;left:0;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan);}
+.corner.br{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);}
+
+/* ─── NAVBAR ─────────────────────────────────── */
+#nav{
+  position:fixed;top:0;left:0;right:0;height:58px;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;
+  background:rgba(6,11,18,.82);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(14px);
+}
+/* Logo */
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-mark{
+  display:flex;align-items:center;gap:0;
+  font-family:'Orbitron',monospace;font-weight:900;font-size:13px;
+}
+.logo-t{
+  background:var(--orange);color:#000;
+  padding:5px 9px;
+  clip-path:polygon(0 0,100% 0,92% 100%,0 100%);
+  letter-spacing:2px;
+}
+.logo-rest{
+  background:var(--dim);color:var(--cyan);
+  padding:5px 12px 5px 8px;
+  clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);
+  letter-spacing:2px;
+  margin-left:-2px;
+}
+.logo-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--text2);letter-spacing:3px;
+  text-transform:uppercase;margin-left:4px;
+}
+/* Center badges */
+.nav-center{display:flex;align-items:center;gap:8px;}
+.nbadge{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  letter-spacing:2px;padding:4px 12px;border-radius:2px;
+}
+.nbadge.mod{border:1px solid var(--border);color:var(--cyan);}
+.nbadge.live{
+  background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);
+  color:var(--green);
+  animation:livepulse 2s ease-in-out infinite;
+}
+@keyframes livepulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+/* Slide counter */
+.counter{
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:var(--text2);display:flex;align-items:center;gap:6px;
+}
+.counter span{color:var(--cyan);font-size:17px;font-weight:700;}
+
+/* ─── PROGRESS ───────────────────────────────── */
+#prog{
+  position:fixed;top:58px;left:0;right:0;z-index:200;
+  height:3px;background:var(--dim);
+}
+#progfill{
+  height:100%;
+  background:linear-gradient(90deg,var(--cyan),var(--green));
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 12px var(--cyan);
+}
+
+/* ─── DECK ───────────────────────────────────── */
+#deck{position:fixed;inset:0;z-index:10;overflow:hidden;}
+
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  will-change:transform,opacity;
+}
+.slide.active{
+  opacity:1;pointer-events:all;
+  animation:sIn .55s cubic-bezier(.16,1,.3,1) forwards;
+}
+.slide.exit  {animation:sOut .45s cubic-bezier(.4,0,1,1) forwards;}
+.slide.active-b{opacity:1;pointer-events:all;animation:sInB .55s cubic-bezier(.16,1,.3,1) forwards;}
+.slide.exit-b  {animation:sOutB .45s cubic-bezier(.4,0,1,1) forwards;}
+
+@keyframes sIn  {from{transform:translateX(80px) scale(.97);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes sOut {from{transform:none;opacity:1;}to{transform:translateX(-80px) scale(.97);opacity:0;}}
+@keyframes sInB {from{transform:translateX(-80px) scale(.97);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes sOutB{from{transform:none;opacity:1;}to{transform:translateX(80px) scale(.97);opacity:0;}}
+
+/* ─── SLIDE INNER ────────────────────────────── */
+.si{
+  flex:1;overflow-y:auto;
+  padding:76px 56px 64px;
+  max-width:1260px;width:100%;margin:0 auto;
+  scrollbar-width:thin;scrollbar-color:var(--muted) transparent;
+}
+.si::-webkit-scrollbar{width:4px;}
+.si::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px;}
+
+/* entrance stagger */
+.slide.active .si>*{animation:up .45s ease both;}
+.slide.active .si>*:nth-child(1){animation-delay:.06s;}
+.slide.active .si>*:nth-child(2){animation-delay:.13s;}
+.slide.active .si>*:nth-child(3){animation-delay:.20s;}
+.slide.active .si>*:nth-child(4){animation-delay:.27s;}
+.slide.active .si>*:nth-child(5){animation-delay:.34s;}
+.slide.active .si>*:nth-child(6){animation-delay:.41s;}
+@keyframes up{from{transform:translateY(16px);opacity:0;}to{transform:none;opacity:1;}}
+
+/* ─── SLIDE HEADER ───────────────────────────── */
+.sh{margin-bottom:26px;}
+.sh-eye{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--orange);letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.sh-eye::before{
+  content:'';width:20px;height:1px;background:var(--orange);
+}
+.sh-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(24px,2.8vw,36px);
+  font-weight:700;color:#fff;line-height:1.15;
+  letter-spacing:.5px;
+}
+.sh-title em{color:var(--cyan);font-style:normal;}
+.sh-title .o{color:var(--orange);font-style:normal;}
+.sh-line{
+  width:56px;height:2px;border-radius:1px;
+  background:linear-gradient(90deg,var(--cyan),transparent);
+  margin-top:10px;
+}
+
+/* ─── GRID HELPERS ───────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start;}
+.gcol{display:flex;flex-direction:column;gap:16px;}
+
+/* ─── CARD ───────────────────────────────────── */
+.card{
+  background:rgba(14,26,46,.6);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px 22px;
+  position:relative;
+  overflow:hidden;
+  backdrop-filter:blur(6px);
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:10px 10px 0 0;
+  background:linear-gradient(90deg,var(--cyan),transparent);
+}
+.card.o::before{background:linear-gradient(90deg,var(--orange),transparent);}
+.card.g::before{background:linear-gradient(90deg,var(--green),transparent);}
+.card.r::before{background:linear-gradient(90deg,var(--red),transparent);}
+.card.y::before{background:linear-gradient(90deg,var(--yellow),transparent);}
+
+.ctitle{
+  font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+  color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
+}
+.card.o .ctitle{color:var(--orange);}
+.card.g .ctitle{color:var(--green);}
+.card.r .ctitle{color:var(--red);}
+.card.y .ctitle{color:var(--yellow);}
+
+.card p,.card .body{font-size:15px;color:var(--text);line-height:1.7;}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.card li{display:flex;align-items:flex-start;gap:9px;font-size:15px;color:var(--text);line-height:1.6;}
+.card li::before{content:'▸';color:var(--cyan);font-size:11px;margin-top:4px;flex-shrink:0;}
+.card.o li::before{color:var(--orange);}
+.card.g li::before{color:var(--green);}
+.card.r li::before{color:var(--red);}
+
+/* ─── TERMINAL ───────────────────────────────── */
+.term{
+  background:#030810;
+  border:1px solid rgba(0,229,255,.15);
+  border-radius:8px;
+  padding:14px 16px 12px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:13.5px;line-height:1.85;
+  position:relative;overflow:hidden;
+}
+.term::before{
+  content:'⬤  ⬤  ⬤';
+  position:absolute;top:9px;left:14px;
+  font-size:8px;color:var(--muted);letter-spacing:5px;
+}
+.term .code{padding-top:18px;}
+.tc {color:var(--muted);}
+.tk {color:#a78bfa;}
+.tv {color:var(--green);}
+.tcmd{color:var(--orange);}
+.terr{color:var(--red);}
+.tok {color:var(--green);}
+.tstr{color:var(--yellow);}
+.tw {color:#fff;}
+
+/* ─── HIGHLIGHT BOX ──────────────────────────── */
+.hb{
+  border-left:3px solid var(--cyan);
+  background:rgba(0,229,255,.05);
+  border-radius:0 8px 8px 0;
+  padding:13px 18px;
+  font-size:15px;color:var(--text);line-height:1.65;
+}
+.hb strong{color:var(--cyan);}
+.hb.o{border-color:var(--orange);background:rgba(255,123,0,.06);}
+.hb.o strong{color:var(--orange);}
+.hb.g{border-color:var(--green);background:rgba(0,255,136,.05);}
+.hb.g strong{color:var(--green);}
+.hb.r{border-color:var(--red);background:rgba(255,47,91,.06);}
+.hb.r strong{color:var(--red);}
+.hb.y{border-color:var(--yellow);background:rgba(255,209,102,.06);}
+.hb.y strong{color:var(--yellow);}
+
+/* ─── EXAMPLE BOX ────────────────────────────── */
+.ex{
+  background:rgba(255,123,0,.06);
+  border:1px dashed rgba(255,123,0,.35);
+  border-radius:10px;
+  padding:16px 20px;
+}
+.ex-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--orange);color:#000;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;font-weight:700;
+  padding:3px 10px;border-radius:3px;
+  margin-bottom:10px;letter-spacing:2px;text-transform:uppercase;
+}
+.ex .body{font-size:15px;color:var(--text);line-height:1.7;}
+.ex strong{color:var(--orange);}
+
+/* ─── LIST ITEM ──────────────────────────────── */
+.li{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.li:last-child{border:none;}
+.lnum{
+  min-width:38px;height:38px;
+  background:var(--dim);border:1px solid var(--border);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  color:var(--cyan);flex-shrink:0;
+}
+.lb .lt{font-size:16px;font-weight:700;color:#fff;margin-bottom:3px;}
+.lb .ld{font-size:14px;color:var(--text2);line-height:1.6;}
+
+/* ─── TABLE ──────────────────────────────────── */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;}
+.tbl th{
+  background:rgba(0,229,255,.07);
+  color:var(--cyan);
+  font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:10px 14px;text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.tbl td{
+  padding:9px 14px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--text);vertical-align:middle;
+}
+.tbl tr:hover td{background:rgba(0,229,255,.03);}
+.badge{
+  display:inline-block;padding:3px 9px;
+  font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;
+  border-radius:3px;
+}
+.b2{background:rgba(0,255,136,.12);color:var(--green);border:1px solid rgba(0,255,136,.25);}
+.b3{background:rgba(255,209,102,.12);color:var(--yellow);border:1px solid rgba(255,209,102,.25);}
+.b4{background:rgba(255,123,0,.12);color:var(--orange);border:1px solid rgba(255,123,0,.25);}
+.b5{background:rgba(255,47,91,.12);color:var(--red);border:1px solid rgba(255,47,91,.25);}
+.b1{background:rgba(100,130,255,.12);color:#8fa8ff;border:1px solid rgba(100,130,255,.25);}
+
+/* ─── FLOW ───────────────────────────────────── */
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:5px 0;}
+.fb{
+  background:var(--dim);border:1px solid var(--border);
+  padding:7px 14px;border-radius:6px;
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:var(--text2);white-space:nowrap;
+}
+.fb.c{border-color:rgba(0,229,255,.4);color:var(--cyan);background:rgba(0,229,255,.05);}
+.fb.o{border-color:rgba(255,123,0,.4);color:var(--orange);background:rgba(255,123,0,.06);}
+.fb.g{border-color:rgba(0,255,136,.35);color:var(--green);background:rgba(0,255,136,.05);}
+.fa{font-size:14px;color:var(--muted);padding:0 7px;}
+
+/* ─── HERO SLIDE ─────────────────────────────── */
+.s-hero{
+  align-items:center;justify-content:center;text-align:center;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%,rgba(0,229,255,.07) 0%,transparent 100%),
+    radial-gradient(ellipse 50% 40% at 80% 80%,rgba(255,123,0,.06) 0%,transparent 100%);
+}
+.hero-eye{
+  font-family:'Share Tech Mono',monospace;font-size:12px;
+  color:var(--orange);letter-spacing:4px;text-transform:uppercase;
+  margin-bottom:22px;
+  display:flex;align-items:center;gap:10px;justify-content:center;
+}
+.hero-eye::before,.hero-eye::after{content:'—';color:var(--muted);}
+.hero-h1{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(42px,6vw,72px);
+  font-weight:900;color:#fff;line-height:1.05;
+  letter-spacing:1px;
+  text-shadow:0 0 60px rgba(0,229,255,.25);
+}
+.hero-h1 em{color:var(--cyan);font-style:normal;}
+.hero-sub{
+  font-size:18px;
+  color:var(--text2);
+  margin:20px auto 42px;
+  max-width:620px;
+  line-height:1.7;
+  text-align:center;
+}
+.hero-chips{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.hchip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--dim);border:1px solid var(--border);
+  padding:10px 20px;border-radius:6px;
+  font-size:14px;font-weight:600;color:var(--text2);
+  transition:all .2s;
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  letter-spacing:1px;
+}
+.hchip:hover{border-color:var(--cyan);color:var(--cyan);
+  background:rgba(0,229,255,.06);box-shadow:var(--glow-c);}
+.hchip.o:hover{border-color:var(--orange);color:var(--orange);background:rgba(255,123,0,.06);box-shadow:var(--glow-o);}
+
+/* ─── SECTION DIVIDER ────────────────────────── */
+.s-div{
+  align-items:center;justify-content:center;text-align:center;
+  background:
+    radial-gradient(ellipse 80% 70% at 20% 50%,rgba(0,229,255,.06) 0%,transparent 70%),
+    radial-gradient(ellipse 60% 60% at 80% 50%,rgba(255,123,0,.07) 0%,transparent 70%);
+}
+.div-num{
+  font-family:'Share Tech Mono',monospace;font-size:12px;
+  color:var(--muted);letter-spacing:4px;margin-bottom:20px;
+}
+.div-h{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(30px,4.5vw,54px);
+  font-weight:900;color:#fff;line-height:1.15;
+}
+.div-h em{color:var(--orange);font-style:normal;}
+.div-desc{font-size:17px;color:var(--text2);margin:20px auto 36px;max-width:600px;line-height:1.65;}
+.tchips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.tchip{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  padding:7px 16px;border-radius:20px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--text2);letter-spacing:1px;
+}
+
+/* ─── OSI ROWS ───────────────────────────────── */
+.osi{display:flex;flex-direction:column;gap:5px;}
+.osi-r{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 12px;border-radius:6px;
+  background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);
+  transition:background .2s;
+}
+.osi-r:hover{background:rgba(0,229,255,.04);}
+.osi-n{
+  min-width:30px;height:30px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+  color:var(--cyan);border:1px solid var(--border);
+  flex-shrink:0;
+}
+.osi-name{font-size:14px;font-weight:700;color:#fff;min-width:110px;}
+.osi-desc{font-size:13px;color:var(--text2);}
+
+/* ─── SUMMARY SLIDE ──────────────────────────── */
+.s-sum{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,255,136,.05) 0%,transparent 70%);}
+
+/* ─── FINAL SLIDE ────────────────────────────── */
+.s-fin{
+  align-items:center;justify-content:center;text-align:center;
+  overflow:hidden;
+  background:linear-gradient(160deg,#040810 0%,#08121e 50%,#040810 100%);
+}
+#stars{position:absolute;inset:0;pointer-events:none;}
+.fin-code{
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:var(--muted);letter-spacing:3px;margin-bottom:28px;
+  animation:typein 2s steps(30,end) both;
+}
+@keyframes typein{from{width:0;overflow:hidden;}to{width:100%;}}
+.fin-main{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(36px,5.5vw,68px);
+  font-weight:900;line-height:1.1;
+}
+.fin-l1{color:#fff;letter-spacing:2px;}
+.fin-l2{
+  background:linear-gradient(90deg,var(--orange),var(--yellow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:2px;
+  filter:drop-shadow(0 0 30px rgba(255,123,0,.5));
+}
+.fin-q{
+  font-size:clamp(15px,1.8vw,18px);
+  color:var(--text2);font-style:italic;
+  max-width:680px;margin:28px auto 36px;line-height:1.7;
+}
+.fin-q strong{color:var(--text);font-style:normal;}
+.fin-logo{
+  display:inline-flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  padding:12px 28px;border-radius:40px;
+}
+.fin-logo-t{background:var(--orange);color:#000;
+  padding:4px 8px;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;letter-spacing:2px;
+  clip-path:polygon(0 0,95% 0,100% 100%,5% 100%);
+}
+.fin-logo-rest{color:var(--cyan);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;}
+.fin-logo-sub{font-size:11px;color:var(--text2);letter-spacing:2px;font-family:'Share Tech Mono',monospace;}
+
+/* ─── BOTTOM UI ──────────────────────────────── */
+#dots{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;
+  display:flex;gap:5px;
+  background:rgba(10,18,32,.7);
+  padding:6px 12px;border-radius:20px;border:1px solid var(--border);
+  backdrop-filter:blur(10px);
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;background:var(--muted);cursor:pointer;
+  transition:all .3s;flex-shrink:0;
+}
+.dot.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan);width:20px;border-radius:3px;}
+.dot:hover{background:var(--text2);}
+
+#navbtns{position:fixed;bottom:14px;right:28px;z-index:200;display:flex;gap:10px;}
+.nb{
+  width:44px;height:44px;cursor:pointer;
+  background:rgba(10,18,32,.8);border:1px solid var(--border);
+  color:var(--cyan);font-size:17px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:8px;backdrop-filter:blur(10px);
+  transition:all .2s;
+}
+.nb:hover{background:rgba(0,229,255,.12);border-color:var(--cyan);
+  box-shadow:var(--glow-c);transform:translateY(-2px);}
+
+#kbhint{
+  position:fixed;bottom:22px;left:28px;z-index:200;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:var(--muted);display:flex;gap:7px;align-items:center;
+}
+.kb{
+  background:var(--dim);border:1px solid var(--muted);
+  padding:2px 7px;border-radius:4px;color:var(--text2);font-size:11px;
+}
+</style>
+</head>
+<body>
+
+<!-- Canvas BG -->
+<canvas id="cvs"></canvas>
+
+<!-- Corner Decorations -->
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+
+<!-- NAVBAR -->
+<div id="nav">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-t">TUTE</div>
+      <div class="logo-rest">DUDE</div>
+    </div>
+    <div class="logo-tag">Ethical Hacking</div>
+  </div>
+  <div class="nav-center">
+    <div class="nbadge mod">MODULE 04</div>
+    <div class="nbadge live">◉ LIVE</div>
+  </div>
+  <div class="counter">
+    <span id="cnum">01</span>
+    <span style="color:var(--muted);font-size:13px;">/&nbsp;17</span>
+  </div>
+</div>
+
+<div id="prog"><div id="progfill" style="width:5.88%"></div></div>
+<div id="kbhint"><span class="kb">←</span><span class="kb">→</span> Navigate &nbsp;<span class="kb">Space</span> Next</div>
+<div id="dots"></div>
+<div id="navbtns">
+  <button class="nb" id="pb">&#8592;</button>
+  <button class="nb" id="nb2">&#8594;</button>
+</div>
+
+<!-- ═══════════ SLIDES ═══════════ -->
+<div id="deck">
+
+<!-- ── S1  HERO ──────────────────────────────── -->
+<!-- ── S1  HERO ──────────────────────────────── -->
+<div class="slide active">
+  <div class="si s-hero">
+    <div class="hero-eye">Ethical Hacking Series · Module 4</div>
+
+    <h1 class="hero-h1">
+      Networking<br/>
+      <em>Fundamentals</em>
+    </h1>
+
+    <p class="hero-sub">
+      From Packets to Protocols — Learn how the Internet <strong>really</strong> works, and how hackers exploit every layer of it.
+    </p>
+
+    <div class="hero-chips">
+      <div class="hchip">🌐 Networks & IPs</div>
+      <div class="hchip">📖 DNS</div>
+      <div class="hchip o">📡 TCP / UDP</div>
+      <div class="hchip o">🔒 HTTP / HTTPS</div>
+      <div class="hchip">🛡 Security Headers</div>
+    </div>
+  </div>
+</div>
+<!-- ── S2  TOPIC 1 DIVIDER ───────────────────── -->
+<div class="slide">
+<div class="si s-div">
+  <div class="div-num">── TOPIC 01 OF 02 ──</div>
+  <div class="div-h">Networks, IPs, DNS<br/>&amp; <em>TCP/UDP</em> Protocols</div>
+  <p class="div-desc">The foundation of every cyber attack starts here. Understand how data moves across networks — then learn how to intercept, redirect, and analyse it.</p>
+  <div class="tchips">
+    <div class="tchip">Network Types</div><div class="tchip">OSI Model</div>
+    <div class="tchip">IPv4 / IPv6</div><div class="tchip">Subnetting</div>
+    <div class="tchip">DNS Deep Dive</div><div class="tchip">TCP vs UDP</div>
+    <div class="tchip">3-Way Handshake</div><div class="tchip">Ports &amp; Nmap</div>
+  </div>
+</div>
+</div>
+
+<!-- ── S3  NETWORKS & OSI ────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 1</div>
+    <div class="sh-title">What is a <em>Network?</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="g2">
+    <div class="gcol">
+      <div class="li">
+        <div class="lnum">LAN</div>
+        <div class="lb"><div class="lt">Local Area Network</div><div class="ld">Devices in same building/home. Your home Wi-Fi is a LAN. Uses Ethernet or Wi-Fi — low latency, high speed.</div></div>
+      </div>
+      <div class="li">
+        <div class="lnum">WAN</div>
+        <div class="lb"><div class="lt">Wide Area Network</div><div class="ld">Spans cities or countries. The Internet itself is the world's largest WAN — millions of LANs joined via routers &amp; ISPs.</div></div>
+      </div>
+      <div class="li">
+        <div class="lnum">VPN</div>
+        <div class="lb"><div class="lt">Virtual Private Network</div><div class="ld">Encrypted tunnel over public internet. Hackers anonymize traffic; defenders secure remote workers with it.</div></div>
+      </div>
+      <div class="li">
+        <div class="lnum">OSI</div>
+        <div class="lb"><div class="lt">OSI 7-Layer Model</div><div class="ld">Standardizes how data travels app-to-wire. Each layer adds/removes a header — called encapsulation.</div></div>
+      </div>
+      <div class="hb r" style="margin-top:4px;">
+        <strong>⚔️ Hacker Insight:</strong> Knowing which OSI layer an attack targets tells you exactly which tools to use — Nmap (L3/4), Burp Suite (L7), Wireshark (L2+).
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">OSI Model — All 7 Layers</div>
+      <div class="osi">
+        <div class="osi-r"><div class="osi-n">7</div><div class="osi-name">Application</div><div class="osi-desc">HTTP, DNS, FTP, SMTP</div></div>
+        <div class="osi-r"><div class="osi-n">6</div><div class="osi-name">Presentation</div><div class="osi-desc">TLS/SSL, Encoding, JPEG</div></div>
+        <div class="osi-r"><div class="osi-n">5</div><div class="osi-name">Session</div><div class="osi-desc">Sessions, Auth, NetBIOS</div></div>
+        <div class="osi-r"><div class="osi-n">4</div><div class="osi-name">Transport</div><div class="osi-desc">TCP, UDP, Ports</div></div>
+        <div class="osi-r"><div class="osi-n">3</div><div class="osi-name">Network</div><div class="osi-desc">IP, ICMP, Routing</div></div>
+        <div class="osi-r"><div class="osi-n">2</div><div class="osi-name">Data Link</div><div class="osi-desc">MAC Address, ARP, Switch</div></div>
+        <div class="osi-r"><div class="osi-n">1</div><div class="osi-name">Physical</div><div class="osi-desc">Cables, Wi-Fi signals, Hubs</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S4  IP ADDRESSING ─────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 2</div>
+    <div class="sh-title">IP Addressing — <em>IPv4 &amp; IPv6</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body">Think of an <strong>IP address like your home's postal address</strong>. Without it, the postman (router) can't deliver your letter (data packet) to the right house. IPv4 is like a 6-digit PIN code — running out globally. IPv6 is like a full GPS coordinate — virtually unlimited addresses for every device on Earth.</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">IPv4 — 32-bit (4 Octets)</div>
+      <div class="term"><div class="code">
+<span class="tc"># Dotted-decimal notation</span><br/>
+<span class="tk">IP</span>      = <span class="tv">192 . 168 . 1 . 105</span><br/>
+<span class="tk">Subnet</span>  = <span class="tv">255.255.255.0</span>  <span class="tcmd">(/24)</span><br/>
+<span class="tk">Gateway</span> = <span class="tv">192.168.1.1</span><br/><br/>
+<span class="tc"># Private Ranges — NOT internet-routable</span><br/>
+<span class="tk">Class A</span> : <span class="tv">10.0.0.0/8</span>      <span class="tcmd">→ 16M hosts</span><br/>
+<span class="tk">Class B</span> : <span class="tv">172.16.0.0/12</span>   <span class="tcmd">→ 1M hosts</span><br/>
+<span class="tk">Class C</span> : <span class="tv">192.168.0.0/16</span>  <span class="tcmd">→ 65K hosts</span>
+      </div></div>
+      <div class="hb o" style="margin-top:12px;font-size:14px;">
+        <strong>CIDR:</strong> /24 = 256 IPs (254 usable). /16 = 65,536 IPs. Smaller prefix = bigger network.
+      </div>
+    </div>
+    <div class="card o">
+      <div class="ctitle">IPv6 — 128-bit (8 Hex Groups)</div>
+      <div class="term"><div class="code">
+<span class="tc"># Full notation</span><br/>
+<span class="tk">Full</span> : <span class="tv">2001:0db8:85a3:0000::8a2e:0370:7334</span><br/>
+<span class="tc"># Compressed (:: = all zeros)</span><br/>
+<span class="tk">Short</span>: <span class="tv">2001:db8::8a2e:370:7334</span><br/><br/>
+<span class="tc"># Why IPv6 matters to hackers</span><br/>
+<span class="tok">✓</span> <span class="tv">340 undecillion</span> addresses (never runs out)<br/>
+<span class="tok">✓</span> Built-in IPSec (encryption by design)<br/>
+<span class="tok">✓</span> No NAT — every device is publicly reachable<br/>
+<span class="terr">✗</span> Often ignored in firewalls → bypass!
+      </div></div>
+      <div class="hb r" style="margin-top:12px;font-size:14px;">
+        <strong>⚔️ Attack:</strong> IPv6 is often misconfigured or excluded from firewall rules. Attackers use it to completely bypass IPv4-only security controls.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S5  DNS ────────────────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 3</div>
+    <div class="sh-title">DNS — <em>Domain Name System</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body">DNS is your phone's <strong>contact list</strong>. You don't memorize your friend's number — you search "Rahul" and it finds <strong>+91-98765-43210</strong>. DNS does the same: <strong>google.com → 142.250.193.46</strong>. Without DNS, you'd need to memorize the IP of every website you visit.</div>
+  </div>
+  <div class="g2">
+    <div class="card g">
+      <div class="ctitle">DNS Resolution — Step by Step</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px;">
+        <div class="flow"><div class="fb c">1. Browser Cache</div><div class="fa">→</div><div class="fb o">2. OS Cache</div></div>
+        <div class="flow" style="padding-left:20px;"><div class="fa" style="padding:0;transform:rotate(90deg);">→</div></div>
+        <div class="flow"><div class="fb">3. Recursive Resolver (ISP)</div><div class="fa">→</div><div class="fb c">4. Root Server</div></div>
+        <div class="flow" style="padding-left:20px;"><div class="fa" style="padding:0;transform:rotate(90deg);">→</div></div>
+        <div class="flow"><div class="fb o">5. TLD Server (.com)</div><div class="fa">→</div><div class="fb">6. Auth. Nameserver</div></div>
+        <div class="flow" style="padding-left:20px;"><div class="fa" style="padding:0;transform:rotate(90deg);">→</div></div>
+        <div class="fb g" style="text-align:center;width:100%;">✅ IP Address Returned → Browser Connects</div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="card">
+        <div class="ctitle">DNS Record Types</div>
+        <table class="tbl">
+          <tr><th>Record</th><th>Maps To</th><th>Hacker Use</th></tr>
+          <tr><td><strong style="color:var(--cyan);">A</strong></td><td>Domain → IPv4</td><td style="color:var(--text2);font-size:13px;">Enumerate subdomains</td></tr>
+          <tr><td><strong style="color:var(--cyan);">AAAA</strong></td><td>Domain → IPv6</td><td style="color:var(--text2);font-size:13px;">IPv6 firewall bypass</td></tr>
+          <tr><td><strong style="color:var(--orange);">CNAME</strong></td><td>Alias → Domain</td><td style="color:var(--red);font-size:13px;">Subdomain Takeover!</td></tr>
+          <tr><td><strong style="color:var(--green);">MX</strong></td><td>Mail server</td><td style="color:var(--text2);font-size:13px;">Email spoofing recon</td></tr>
+          <tr><td><strong style="color:var(--yellow);">TXT</strong></td><td>SPF / DKIM</td><td style="color:var(--text2);font-size:13px;">Misconfiguration recon</td></tr>
+          <tr><td><strong style="color:var(--red);">NS</strong></td><td>Name server</td><td style="color:var(--red);font-size:13px;">Zone Transfer (AXFR)</td></tr>
+        </table>
+      </div>
+      <div class="hb r">
+        <strong>⚔️ DNS Attacks:</strong> Spoofing, Cache Poisoning, DNS Tunneling (data exfil), Zone Transfer (dig axfr), Subdomain Takeover via dangling CNAME
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S6  TCP vs UDP ────────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 4</div>
+    <div class="sh-title"><em>TCP</em> vs UDP</div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body"><strong>TCP = Speed Post (Registered Mail)</strong> — You get a receipt, tracking number, delivery confirmation. If it's lost, it's resent. Reliable but slower. &nbsp;<strong>UDP = Dropping Leaflets from a Drone</strong> — Just scatter them. No confirmation if anyone received them. Super fast but unreliable. Perfect for live video or gaming where a dropped frame doesn't matter.</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">TCP — Transmission Control Protocol</div>
+      <ul>
+        <li>Connection-oriented — requires 3-way handshake first</li>
+        <li>Guaranteed delivery — lost packets are automatically re-sent</li>
+        <li>Packets arrive in correct order, no duplicates</li>
+        <li>Flow control &amp; congestion control built-in</li>
+        <li>Slower but 100% reliable for critical data</li>
+      </ul>
+      <div class="hb" style="margin-top:14px;font-size:14px;">
+        <strong>Used by:</strong> HTTP/S (80/443), SSH (22), FTP (21), SMTP (25), MySQL (3306), RDP (3389)
+      </div>
+    </div>
+    <div class="card o">
+      <div class="ctitle">UDP — User Datagram Protocol</div>
+      <ul>
+        <li>Connectionless — no handshake, just fire &amp; forget</li>
+        <li>No delivery guarantee — packets can be lost</li>
+        <li>Packets may arrive out of order</li>
+        <li>No flow control — sends at max speed</li>
+        <li>Very fast, ultra-low latency</li>
+      </ul>
+      <div class="hb o" style="margin-top:14px;font-size:14px;">
+        <strong>Used by:</strong> DNS (53), DHCP, VoIP, Live Video Streaming, Online Gaming, NTP
+      </div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:16px;">
+    <div class="hb" style="font-size:14px;"><strong>Well-Known Ports (0–1023):</strong><br/>80=HTTP, 443=HTTPS, 22=SSH, 21=FTP, 25=SMTP, 53=DNS, 23=Telnet</div>
+    <div class="hb o" style="font-size:14px;"><strong>Service Ports (1024–49151):</strong><br/>3306=MySQL, 5432=PostgreSQL, 6379=Redis, 27017=MongoDB, 8080=HTTP-Alt</div>
+    <div class="hb r" style="font-size:14px;"><strong>⚔️ Attacks:</strong><br/>UDP Flood DDoS, TCP SYN Flood, Port Scanning (Nmap), Banner Grabbing for version leaks</div>
+  </div>
+</div>
+</div>
+
+<!-- ── S7  3-WAY HANDSHAKE ───────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 5</div>
+    <div class="sh-title">TCP <em>3-Way Handshake</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body">TCP handshake is exactly like <strong>starting a phone call</strong>:<br/>
+    🙋 <strong>You → "Hello? Can you hear me?" (SYN)</strong><br/>
+    👋 <strong>Friend → "Yes I hear you! Can you hear me?" (SYN-ACK)</strong><br/>
+    ✅ <strong>You → "Yes loud and clear! Let's talk." (ACK)</strong><br/>
+    Only after this 3-step ritual does the actual conversation (data transfer) begin.</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Handshake — Packet Level</div>
+      <div class="term"><div class="code">
+<span class="tc"># Step 1 — Client initiates connection</span><br/>
+<span class="tcmd">CLIENT → SERVER</span> : <span class="tk">SYN</span>  seq=<span class="tv">1000</span><br/>
+<span class="tc">  "I want to connect, my sequence starts at 1000"</span><br/><br/>
+<span class="tc"># Step 2 — Server acknowledges + sends its own SYN</span><br/>
+<span class="tcmd">SERVER → CLIENT</span> : <span class="tk">SYN-ACK</span>  seq=<span class="tv">5000</span>  ack=<span class="tw">1001</span><br/>
+<span class="tc">  "Got you! My seq is 5000. Next send me 1001"</span><br/><br/>
+<span class="tc"># Step 3 — Client acknowledges server</span><br/>
+<span class="tcmd">CLIENT → SERVER</span> : <span class="tk">ACK</span>  ack=<span class="tv">5001</span><br/>
+<span class="tc">  "Perfect! Connection established. Let's go!"</span><br/><br/>
+<span class="tok">▸ DATA TRANSFER BEGINS ✓</span>
+      </div></div>
+    </div>
+    <div class="gcol">
+      <div class="card o">
+        <div class="ctitle">TCP Flags</div>
+        <table class="tbl">
+          <tr><th>Flag</th><th>Full Name</th><th>Purpose</th></tr>
+          <tr><td><strong style="color:var(--cyan);">SYN</strong></td><td>Synchronize</td><td>Start connection</td></tr>
+          <tr><td><strong style="color:var(--green);">ACK</strong></td><td>Acknowledge</td><td>Confirm receipt</td></tr>
+          <tr><td><strong style="color:var(--red);">FIN</strong></td><td>Finish</td><td>Close connection gracefully</td></tr>
+          <tr><td><strong style="color:var(--orange);">RST</strong></td><td>Reset</td><td>Abort immediately</td></tr>
+          <tr><td><strong style="color:var(--yellow);">PSH</strong></td><td>Push</td><td>Send buffer immediately</td></tr>
+          <tr><td><strong style="color:var(--cyan);">URG</strong></td><td>Urgent</td><td>Prioritize this data</td></tr>
+        </table>
+      </div>
+      <div class="hb r">
+        <strong>⚔️ SYN Flood DDoS:</strong> Attacker sends millions of SYN packets but never completes the handshake (no ACK). Server allocates memory for each half-open connection → exhausts resources → crashes. That's a Layer-4 DDoS attack.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S8  PORTS & NMAP ──────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 01 · Lesson 6</div>
+    <div class="sh-title">Ports, Services &amp; <em>Nmap Scanning</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body">A server is like an <strong>apartment building</strong>. The IP address is the building's street address. Ports are the <strong>flat numbers</strong> — Port 80 is Flat #80 (HTTP reception desk), Port 22 is Flat #22 (SSH admin office). <strong>Nmap is like knocking on every door</strong> to see who answers and what service lives there.</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Critical Ports Cheatsheet</div>
+      <table class="tbl">
+        <tr><th>Port</th><th>Service</th><th>Risk if Exposed</th></tr>
+        <tr><td><strong style="color:var(--cyan);">22</strong></td><td>SSH</td><td style="color:var(--orange);">Brute force, weak credentials</td></tr>
+        <tr><td><strong style="color:var(--cyan);">80</strong></td><td>HTTP</td><td style="color:var(--orange);">Cleartext sniffing, no encryption</td></tr>
+        <tr><td><strong style="color:var(--green);">443</strong></td><td>HTTPS</td><td style="color:var(--text2);">Safe if TLS properly configured</td></tr>
+        <tr><td><strong style="color:var(--yellow);">53</strong></td><td>DNS (UDP)</td><td style="color:var(--red);">DNS tunneling, amplification DDoS</td></tr>
+        <tr><td><strong style="color:var(--orange);">21</strong></td><td>FTP</td><td style="color:var(--red);">Anonymous login, plaintext creds</td></tr>
+        <tr><td><strong style="color:var(--red);">3389</strong></td><td>RDP</td><td style="color:var(--red);">BlueKeep exploit, brute force</td></tr>
+        <tr><td><strong style="color:var(--cyan);">8080</strong></td><td>HTTP-Alt</td><td style="color:var(--orange);">Dev servers accidentally exposed</td></tr>
+      </table>
+    </div>
+    <div class="card g">
+      <div class="ctitle">Nmap — Essential Commands</div>
+      <div class="term"><div class="code">
+<span class="tc"># Quick scan (default top 1000 ports)</span><br/>
+<span class="tcmd">nmap</span> <span class="tv">192.168.1.1</span><br/><br/>
+<span class="tc"># Scan ALL 65535 ports</span><br/>
+<span class="tcmd">nmap</span> <span class="tk">-p-</span> <span class="tv">target.com</span><br/><br/>
+<span class="tc"># Detect OS + service versions + run scripts</span><br/>
+<span class="tcmd">nmap</span> <span class="tk">-sV -sC -O</span> <span class="tv">target.com</span><br/><br/>
+<span class="tc"># Stealth SYN scan (half-open, harder to detect)</span><br/>
+<span class="tcmd">nmap</span> <span class="tk">-sS</span> <span class="tv">target.com</span><br/><br/>
+<span class="tc"># UDP scan (slow but finds DNS/DHCP)</span><br/>
+<span class="tcmd">nmap</span> <span class="tk">-sU --top-ports 100</span> <span class="tv">target.com</span>
+      </div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S9  TOPIC 2 DIVIDER ───────────────────── -->
+<div class="slide">
+<div class="si s-div">
+  <div class="div-num">── TOPIC 02 OF 02 ──</div>
+  <div class="div-h">Deep Dive into<br/><em>HTTP / HTTPS</em><br/>Headers &amp; Status Codes</div>
+  <p class="div-desc">Every web request is a conversation. Learn to read, manipulate and exploit that conversation like a professional hacker.</p>
+  <div class="tchips">
+    <div class="tchip">HTTP vs HTTPS</div><div class="tchip">Request Anatomy</div>
+    <div class="tchip">Response Anatomy</div><div class="tchip">Request Headers</div>
+    <div class="tchip">Security Headers</div><div class="tchip">Status Codes</div>
+    <div class="tchip">TLS / SSL</div><div class="tchip">Bug Bounty Tips</div>
+  </div>
+</div>
+</div>
+
+<!-- ── S10  HTTP vs HTTPS ────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 1</div>
+    <div class="sh-title">HTTP vs <em>HTTPS</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body"><strong>HTTP = Sending a postcard</strong> — Anyone who handles it (postman, sorting office, your neighbour) can read what's written. Your password is visible to all. <strong>HTTPS = Sealed envelope with wax seal</strong> — Encrypted so only the recipient can open and read it. On public Wi-Fi, HTTP is catastrophic — Wireshark grabs your passwords in seconds.</div>
+  </div>
+  <div class="g2">
+    <div class="card r">
+      <div class="ctitle">⚠️ HTTP — Plaintext (Port 80)</div>
+      <ul>
+        <li>All data sent in cleartext — readable by anyone on the network</li>
+        <li>No server identity verification — anyone can impersonate</li>
+        <li>Susceptible to MITM attacks &amp; packet sniffing</li>
+        <li>No data integrity — attacker can modify packets in-transit</li>
+      </ul>
+      <div class="term" style="margin-top:14px;"><div class="code">
+<span class="tc"># Wireshark on public Wi-Fi — password visible!</span><br/>
+<span class="tcmd">POST</span> /login HTTP/1.1<br/>
+<span class="tk">Host:</span> <span class="tv">mybank.com</span><br/>
+username=<span class="terr">ajju</span>&amp;password=<span class="terr">mysecret123</span><span class="tc"> ← EXPOSED</span>
+      </div></div>
+    </div>
+    <div class="card g">
+      <div class="ctitle">✅ HTTPS — Encrypted (Port 443)</div>
+      <ul>
+        <li>TLS encryption — all data unreadable in transit</li>
+        <li>Server authenticated via CA-signed SSL certificate</li>
+        <li>Data integrity — any tampering is detected and rejected</li>
+        <li>Confidentiality protected against network-level sniffing</li>
+      </ul>
+      <div class="term" style="margin-top:14px;"><div class="code">
+<span class="tc"># Same login over HTTPS — Wireshark sees:</span><br/>
+<span class="tv">3a8f2b91cc4d72e1a9f3c5...</span> <span class="tc">← TLS Ciphertext</span><br/>
+<span class="tok">✓ MITM cannot read or modify anything</span><br/><br/>
+<span class="tc"># TLS 1.3 Handshake (simplified)</span><br/>
+ClientHello → ServerHello+Cert → KeyExchange → <span class="tok">Encrypted ✓</span>
+      </div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S11  HTTP REQUEST/RESPONSE ────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 2</div>
+    <div class="sh-title">HTTP <em>Request &amp; Response</em> Anatomy</div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">📤 HTTP Request</div>
+      <div class="term"><div class="code">
+<span class="tc"># ── 1. Request Line ──────────────────</span><br/>
+<span class="tcmd">POST</span> <span class="tv">/api/v1/login</span> <span class="tw">HTTP/1.1</span><br/><br/>
+<span class="tc"># ── 2. Request Headers ───────────────</span><br/>
+<span class="tk">Host:</span>           <span class="tv">target.com</span><br/>
+<span class="tk">Content-Type:</span>   <span class="tv">application/json</span><br/>
+<span class="tk">Authorization:</span>  <span class="tv">Bearer eyJhbGci...</span><br/>
+<span class="tk">Cookie:</span>         <span class="tv">session=xYz9a3; auth=abc</span><br/>
+<span class="tk">User-Agent:</span>     <span class="tv">Mozilla/5.0 (Linux x86_64)</span><br/>
+<span class="tk">Origin:</span>         <span class="tv">https://target.com</span><br/><br/>
+<span class="tc"># ── 3. Body (POST/PUT only) ──────────</span><br/>
+{"username":<span class="tstr">"ajju"</span>,"password":<span class="tstr">"***"</span>}
+      </div></div>
+    </div>
+    <div class="card o">
+      <div class="ctitle">📥 HTTP Response</div>
+      <div class="term"><div class="code">
+<span class="tc"># ── 1. Status Line ───────────────────</span><br/>
+<span class="tw">HTTP/1.1</span> <span class="tok">200 OK</span><br/><br/>
+<span class="tc"># ── 2. Response Headers ──────────────</span><br/>
+<span class="tk">Content-Type:</span>                 <span class="tv">application/json</span><br/>
+<span class="tk">Set-Cookie:</span>                   <span class="tv">session=abc; HttpOnly; Secure</span><br/>
+<span class="tk">Strict-Transport-Security:</span>    <span class="tv">max-age=31536000</span><br/>
+<span class="tk">X-Frame-Options:</span>              <span class="tv">DENY</span><br/>
+<span class="tk">Content-Security-Policy:</span>      <span class="tv">default-src 'self'</span><br/><br/>
+<span class="tc"># ── 3. Body ──────────────────────────</span><br/>
+{"token":<span class="tstr">"eyJhbGci..."</span>,"user":{<span class="tstr">"id"</span>:<span class="tv">42</span>}}
+      </div></div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:16px;">
+    <div class="hb" style="font-size:14px;"><strong>HTTP Methods:</strong> GET (read) · POST (create) · PUT (full update) · PATCH (partial) · DELETE · OPTIONS · HEAD</div>
+    <div class="hb o" style="font-size:14px;"><strong>HTTP/2:</strong> Binary framing, multiplexing (multiple requests in 1 connection), header compression (HPACK), server push</div>
+    <div class="hb y" style="font-size:14px;"><strong>HTTP/3 (QUIC):</strong> Built on UDP, faster TLS 1.3 handshake (0-RTT), used by YouTube, Google, Cloudflare</div>
+  </div>
+</div>
+</div>
+
+<!-- ── S12  REQUEST HEADERS ──────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 3</div>
+    <div class="sh-title">Important <em>Request Headers</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="g2">
+    <div class="gcol">
+      <div class="card">
+        <div class="ctitle">🔐 Authentication &amp; Session</div>
+        <div class="term"><div class="code">
+<span class="tc"># Basic Auth — base64 encoded (NOT encryption!)</span><br/>
+<span class="tk">Authorization:</span> <span class="tv">Basic dXNlcjpwYXNz</span><br/><br/>
+<span class="tc"># JWT Bearer Token</span><br/>
+<span class="tk">Authorization:</span> <span class="tv">Bearer eyJhbGciOiJIUzI1NiJ9...</span><br/><br/>
+<span class="tc"># Session cookie</span><br/>
+<span class="tk">Cookie:</span> <span class="tv">PHPSESSID=abc123; auth_token=xyz</span><br/><br/>
+<span class="tc"># API Key</span><br/>
+<span class="tk">X-API-Key:</span> <span class="tv">sk-abc1234567890</span>
+        </div></div>
+        <div class="hb r" style="margin-top:10px;font-size:14px;">
+          <strong>⚔️ If stolen:</strong> Attacker becomes that user — full account takeover. #1 target of XSS attacks is stealing these cookies.
+        </div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="card o">
+        <div class="ctitle">🌐 Origin &amp; CORS Headers</div>
+        <div class="term"><div class="code">
+<span class="tc"># Which origin sent this request?</span><br/>
+<span class="tk">Origin:</span>          <span class="tv">https://evil.com</span><br/>
+<span class="tk">Referer:</span>         <span class="tv">https://google.com/search</span><br/><br/>
+<span class="tc"># Client's actual destination</span><br/>
+<span class="tk">Host:</span>            <span class="tv">target.com</span><br/><br/>
+<span class="tc"># IP forwarding header (USER-CONTROLLED!)</span><br/>
+<span class="tk">X-Forwarded-For:</span> <span class="tv">127.0.0.1</span><span class="tc"> ← spoofable!</span>
+        </div></div>
+        <div class="hb r" style="margin-top:10px;font-size:14px;">
+          <strong>⚔️ XFF Attack:</strong> X-Forwarded-For is user-controlled. Many apps use it for IP-based rate limiting → spoof it to <strong>127.0.0.1</strong> to appear as localhost and bypass restrictions.
+        </div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <div class="ctitle">📄 Content Headers</div>
+        <div class="term" style="font-size:12.5px;"><div class="code">
+<span class="tk">Content-Type:</span>     <span class="tv">multipart/form-data</span><br/>
+<span class="tk">Accept:</span>           <span class="tv">application/json</span><br/>
+<span class="tk">Transfer-Encoding:</span><span class="tv">chunked</span>
+        </div></div>
+        <div class="hb o" style="margin-top:10px;font-size:14px;"><strong>⚔️ Content-Type manipulation</strong> → File upload bypass (rename evil.php as image.jpg, change MIME type)</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S13  SECURITY HEADERS ─────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 4</div>
+    <div class="sh-title">Security <em>Response Headers</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="hb o" style="margin-bottom:18px;">
+    <strong>💰 Bug Bounty Tip:</strong> Run <code style="background:rgba(0,0,0,.3);padding:2px 8px;border-radius:3px;font-family:'Share Tech Mono',monospace;">curl -I https://target.com</code> — every missing security header below is a reportable finding!
+  </div>
+  <div class="g2">
+    <div class="gcol">
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">HSTS</div>
+        <div class="lb">
+          <div class="lt">Strict-Transport-Security: max-age=31536000</div>
+          <div class="ld">Forces browser to always use HTTPS. <strong style="color:var(--red);">Missing → SSL Stripping attack</strong> downgrades HTTPS to HTTP, exposing all traffic.</div>
+        </div>
+      </div>
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">CSP</div>
+        <div class="lb">
+          <div class="lt">Content-Security-Policy: default-src 'self'</div>
+          <div class="ld">Whitelist which scripts/resources can load. <strong style="color:var(--red);">Weak CSP → XSS fully exploitable.</strong> CSP bypass = P2 Bug Bounty report.</div>
+        </div>
+      </div>
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">XFO</div>
+        <div class="lb">
+          <div class="lt">X-Frame-Options: DENY / SAMEORIGIN</div>
+          <div class="ld">Prevents your site being loaded in an iframe. <strong style="color:var(--red);">Missing → Clickjacking</strong> — attacker overlays invisible buttons to steal clicks.</div>
+        </div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">CORS</div>
+        <div class="lb">
+          <div class="lt">Access-Control-Allow-Origin: https://trusted.com</div>
+          <div class="ld">Controls cross-origin API access. <strong style="color:var(--red);">Wildcard (*) + credentials = Critical CORS bug</strong> — you've been finding these on Xiaomi! 🎯</div>
+        </div>
+      </div>
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">XCTO</div>
+        <div class="lb">
+          <div class="lt">X-Content-Type-Options: nosniff</div>
+          <div class="ld">Prevents MIME sniffing. <strong style="color:var(--orange);">Missing → browser may execute uploaded JS file disguised as an image.</strong></div>
+        </div>
+      </div>
+      <div class="li">
+        <div class="lnum" style="width:52px;font-size:10px;">RP</div>
+        <div class="lb">
+          <div class="lt">Referrer-Policy: strict-origin-when-cross-origin</div>
+          <div class="ld">Controls URL info sent in Referer to third parties. Prevents sensitive URL params like tokens from leaking to external sites.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S14  STATUS CODES ──────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 5</div>
+    <div class="sh-title">HTTP <em>Status Codes</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:14px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body">Status codes = responses at a government office. <strong>200</strong> = "Here's your document ✅" · <strong>301</strong> = "We moved offices, go there 🔄" · <strong>403</strong> = "You don't have permission ❌" · <strong>404</strong> = "That room doesn't exist 🤷" · <strong>500</strong> = "Our system crashed, sorry 💥"</div>
+  </div>
+  <table class="tbl">
+    <tr><th>Code</th><th>Meaning</th><th>⚔️ Hacker Relevance</th></tr>
+    <tr><td><span class="badge b1">100</span> Continue</td><td>Server got headers, waiting for body</td><td style="color:var(--text2);">HTTP Request Smuggling via 100-continue</td></tr>
+    <tr><td><span class="badge b2">200</span> OK</td><td>Request fully successful</td><td style="color:var(--green);">✅ Found valid endpoint / sensitive data exposed</td></tr>
+    <tr><td><span class="badge b2">201</span> Created</td><td>Resource successfully created</td><td style="color:var(--text2);">IDOR — create resources as other users</td></tr>
+    <tr><td><span class="badge b3">301/302</span> Redirect</td><td>Permanent / Temporary redirect</td><td style="color:var(--orange);">⚔️ Open Redirect → redirect users to evil.com, SSRF chaining</td></tr>
+    <tr><td><span class="badge b4">401</span> Unauthorized</td><td>Authentication required</td><td style="color:var(--orange);">Auth bypass goal: 401 → 200 = Critical bug</td></tr>
+    <tr><td><span class="badge b4">403</span> Forbidden</td><td>Auth OK but no permission</td><td style="color:var(--orange);">403 bypass: change method, path fuzzing, add headers</td></tr>
+    <tr><td><span class="badge b4">404</span> Not Found</td><td>Resource doesn't exist</td><td style="color:var(--text2);">Endpoint enumeration (200 vs 404 mapping)</td></tr>
+    <tr><td><span class="badge b4">429</span> Rate Limited</td><td>Too many requests</td><td style="color:var(--orange);">Bypass via X-Forwarded-For spoofing or IP rotation</td></tr>
+    <tr><td><span class="badge b5">500</span> Server Error</td><td>Internal crash</td><td style="color:var(--red);">💥 Stack traces / SQL errors → information leakage bug</td></tr>
+    <tr><td><span class="badge b5">502/503</span> Unavailable</td><td>Gateway / overloaded</td><td style="color:var(--red);">DoS confirmation, web cache poisoning opportunities</td></tr>
+  </table>
+</div>
+</div>
+
+<!-- ── S15  TLS/SSL ──────────────────────────── -->
+<div class="slide">
+<div class="si">
+  <div class="sh">
+    <div class="sh-eye">Topic 02 · Lesson 6</div>
+    <div class="sh-title">TLS/SSL — <em>How HTTPS Really Works</em></div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="ex" style="margin-bottom:18px;">
+    <div class="ex-tag">💡 Real-Life Example</div>
+    <div class="body"><strong>TLS handshake = Two spies agreeing on a secret code without saying it aloud.</strong> Spy A shouts a locked box (public key). Spy B puts the secret code inside, locks it, sends it back. Only Spy A can open it with their private key. Now both know the secret and talk in code. Even if someone is recording the conversation, they hear nothing useful.</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">TLS 1.3 Handshake Flow</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <div class="flow"><div class="fb c" style="flex:1;text-align:center;">1. ClientHello<br/><span style="font-size:12px;color:var(--text2);">Cipher suites, TLS version, random nonce</span></div></div>
+        <div class="fa" style="text-align:center;padding:0;">↓</div>
+        <div class="flow"><div class="fb o" style="flex:1;text-align:center;">2. ServerHello + Certificate<br/><span style="font-size:12px;color:var(--text2);">Server picks cipher, sends public key cert (CA-signed)</span></div></div>
+        <div class="fa" style="text-align:center;padding:0;">↓</div>
+        <div class="flow"><div class="fb" style="flex:1;text-align:center;">3. Key Exchange (ECDHE)<br/><span style="font-size:12px;color:var(--text2);">Client &amp; server independently compute shared secret</span></div></div>
+        <div class="fa" style="text-align:center;padding:0;">↓</div>
+        <div class="flow"><div class="fb g" style="flex:1;text-align:center;">4. Finished — Symmetric Key Active ✅<br/><span style="font-size:12px;color:var(--text2);">All further traffic encrypted with AES-256-GCM</span></div></div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="card o">
+        <div class="ctitle">SSL Certificate — What's Inside</div>
+        <ul>
+          <li>Domain(s) it's valid for — CN / SAN fields</li>
+          <li>Issuer — Certificate Authority (DigiCert, Let's Encrypt)</li>
+          <li>Validity period — from/to expiry date</li>
+          <li>Subject's public key — used during handshake</li>
+          <li>CA's digital signature — proof of authenticity</li>
+        </ul>
+      </div>
+      <div class="hb r">
+        <strong>⚔️ SSL Attacks:</strong> BEAST, POODLE (SSLv3), Heartbleed (OpenSSL memory leak), SSL Stripping (missing HSTS), MITM with self-signed cert. Pro tip: mine <strong>crt.sh</strong> for subdomains via Certificate Transparency logs!
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ── S16  SUMMARY ──────────────────────────── -->
+<div class="slide">
+<div class="si s-sum">
+  <div class="sh">
+    <div class="sh-eye">Module 4 — Full Recap</div>
+    <div class="sh-title">What You've <em>Mastered</em> 🎯</div>
+    <div class="sh-line"></div>
+  </div>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card">
+      <div class="ctitle">Topic 1 — Networks, IPs, DNS &amp; TCP/UDP</div>
+      <ul>
+        <li>LAN, WAN, VPN and the OSI 7-Layer model</li>
+        <li>IPv4 CIDR subnetting &amp; private IP ranges (RFC1918)</li>
+        <li>IPv6 structure, notation &amp; security implications</li>
+        <li>DNS resolution flow, all record types &amp; DNS attacks</li>
+        <li>TCP vs UDP — when each is used and why</li>
+        <li>3-Way handshake anatomy &amp; all TCP flags</li>
+        <li>SYN Flood DDoS attack explained</li>
+        <li>Critical port numbers &amp; Nmap scanning commands</li>
+      </ul>
+    </div>
+    <div class="card o">
+      <div class="ctitle">Topic 2 — HTTP/HTTPS Headers &amp; Status Codes</div>
+      <ul>
+        <li>HTTP vs HTTPS — TLS encryption &amp; why it's critical</li>
+        <li>HTTP Request &amp; Response full anatomy</li>
+        <li>Auth headers — Basic, Bearer JWT, Cookies, API Keys</li>
+        <li>CORS headers &amp; CORS misconfiguration attacks</li>
+        <li>Security headers — CSP, HSTS, XFO, XCTO, RP</li>
+        <li>All HTTP Status codes 1xx–5xx with hacker context</li>
+        <li>TLS 1.3 handshake &amp; SSL certificate structure</li>
+        <li>HTTP/2 &amp; HTTP/3 (QUIC) key improvements</li>
+      </ul>
+    </div>
+  </div>
+  <div class="hb g" style="text-align:center;font-size:16px;">
+    <strong>🚀 Next Up:</strong> Module 5 — Web Application Attacks &amp; OWASP Top 10. You now have the complete network foundation — time to exploit it! ⚡
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;">
+    <div style="background:var(--orange);color:#000;padding:5px 9px;font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:2px;clip-path:polygon(0 0,95% 0,100% 100%,5% 100%);">TUTE</div>
+    <div style="background:var(--dim);color:var(--cyan);padding:5px 12px 5px 8px;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:2px;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);margin-left:-2px;">DUDE</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;">Ethical Hacking Series · Module 4 Complete ✅</div>
+  </div>
+</div>
+</div>
+
+<!-- ── S17  FINAL ─────────────────────────────── -->
+<div class="slide">
+<div class="si s-fin">
+  <canvas id="stars"></canvas>
+  <div class="fin-code">// module_04.complete() → status: ✓ HACKED</div>
+  <div class="fin-main">
+    <div class="fin-l1">KEEP LEARNING</div>
+    <div class="fin-l2">KEEP HACKING</div>
+  </div>
+  <div class="fin-q">
+    "In networking, <strong>every packet is a story</strong>. The hacker's job is to read the ones not meant for them — and the defender's job is to make sure those stories are <strong>encrypted, authenticated, and integrity-checked.</strong>"
+  </div>
+  <div style="margin-bottom:30px;font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--text2);letter-spacing:2px;">
+    🌐 Master the Network → Master the Hack
+  </div>
+  <div class="fin-logo">
+    <div class="fin-logo-t">TUTE</div>
+    <div class="fin-logo-rest">DUDE</div>
+    <div style="width:1px;height:28px;background:var(--border);margin:0 6px;"></div>
+    <div>
+      <div class="fin-logo-sub">Ethical Hacking Series</div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+/* ── BG CANVAS ───────────────────────────── */
+const C=document.getElementById('cvs');
+const cx=C.getContext('2d');
+let W,H;
+function rs(){W=C.width=innerWidth;H=C.height=innerHeight;}
+rs();addEventListener('resize',rs);
+const pts=Array.from({length:60},()=>({
+  x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22
+}));
+(function loop(){
+  cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(0,229,255,.04)';cx.lineWidth=1;
+  for(let x=0;x<W;x+=64){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  for(let y=0;y<H;y+=64){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    cx.beginPath();cx.arc(p.x,p.y,1.4,0,Math.PI*2);
+    cx.fillStyle='rgba(0,229,255,.2)';cx.fill();
+  });
+  cx.lineWidth=.6;
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);
+    if(d<130){cx.globalAlpha=(1-d/130)*.1;cx.strokeStyle='rgba(0,229,255,1)';cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.stroke();}
+  }
+  cx.globalAlpha=1;
+  requestAnimationFrame(loop);
+})();
+
+/* ── STARS for final slide ───────────────── */
+(function(){
+  const sc=document.getElementById('stars');
+  if(!sc)return;
+  sc.style.cssText='position:absolute;inset:0;';
+  const sx=sc.getContext('2d');
+  function srs(){sc.width=sc.parentElement.offsetWidth||innerWidth;sc.height=sc.parentElement.offsetHeight||innerHeight;}
+  srs();
+  const stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.3,a:Math.random(),da:(.002+Math.random()*.005)*(Math.random()<.5?1:-1)}));
+  (function sl(){sx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{s.a+=s.da;if(s.a<0||s.a>1)s.da*=-1;sx.beginPath();sx.arc(s.x*sc.width,s.y*sc.height,s.r,0,Math.PI*2);sx.fillStyle=`rgba(255,255,255,${s.a})`;sx.fill();});requestAnimationFrame(sl);})();
+})();
+
+/* ── SLIDESHOW ───────────────────────────── */
+const slides=document.querySelectorAll('.slide');
+const N=slides.length;
+let cur=0,busy=false;
+
+function ui(){
+  document.getElementById('cnum').textContent=String(cur+1).padStart(2,'0');
+  document.getElementById('progfill').style.width=((cur+1)/N*100)+'%';
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+}
+
+function go(idx,back=false){
+  if(busy||idx===cur||idx<0||idx>=N)return;
+  busy=true;
+  const prev=slides[cur],next=slides[idx];
+  prev.classList.remove('active','active-b');
+  prev.classList.add(back?'exit-b':'exit');
+  next.classList.remove('exit','exit-b');
+  next.classList.add(back?'active-b':'active');
+  cur=idx;ui();
+  setTimeout(()=>{
+    prev.classList.remove('exit','exit-b');
+    prev.style.opacity=0;prev.style.pointerEvents='none';
+    busy=false;
+  },560);
+}
+
+document.getElementById('nb2').onclick=()=>go(cur+1);
+document.getElementById('pb').onclick=()=>go(cur-1,true);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(cur+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1,true);}
+});
+
+/* Dots */
+const DE=document.getElementById('dots');
+for(let i=0;i<N;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>go(i,i<cur);
+  DE.appendChild(d);
+}
+
+/* Touch */
+let tx=0;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)dx<0?go(cur+1):go(cur-1,true);},{passive:true});
+
+ui();
+</script>
+</body>
+</html>

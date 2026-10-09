@@ -1,0 +1,29 @@
+1. Supported Search Engine Scan (Since Google/Bing are removed)
+   theHarvester -d tutedude.com -b duckduckgo
+
+2. Search with Limit (200 results)
+   theHarvester -d tutedude.com -b yahoo -l 200
+
+3. Scan All Supported Sources
+   theHarvester -d tutedude.com -b all
+
+4. Extract Emails Specific (Using supported Email APIs)
+   theHarvester -d tutedude.com -b hunter,tomba,rocketreach
+
+5. Extract Subdomains via Certificates (OSINT Best Combo)
+   theHarvester -d tutedude.com -b crtsh,hackertarget,certspotter,urlscan
+
+6. Resolve Subdomains to IPs
+   theHarvester -d tutedude.com -b all -r
+
+7. DNS Brute-forcing
+   theHarvester -d tutedude.com -b all -c
+
+8. Check for Subdomain Takeovers (Updated -t flag)
+   theHarvester -d tutedude.com -b all -t
+
+9. Enable DNS Server Lookup
+   theHarvester -d tutedude.com -b all -n
+
+10. Save Output to File (XML/JSON)
+    theHarvester -d tutedude.com -b all -f tutedude_recon
